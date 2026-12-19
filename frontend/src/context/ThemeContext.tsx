@@ -5,7 +5,7 @@ import {ThemeContext} from "../hooks/UseTheme.tsx";
 export function ThemeProvider({ children }: { children: ReactNode }) {
     const [theme, setTheme] = useState<Themes>(() => {
         const saved = localStorage.getItem("theme") as Themes | null;
-        if (saved === "light" || saved === "dark")
+        if (saved === "light" || saved === "dark" || saved === "forest")
             return saved;
         return window.matchMedia("(prefers-color-scheme: dark)").matches
             ? "dark" : "light"
@@ -13,18 +13,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         const root = document.documentElement
+        root.setAttribute("data-theme", theme)
         if (theme === "dark") {
-            root.setAttribute("data-theme", theme)
             root.classList.add("dark")
-        } else {
+        } else if (theme === "light") {
             root.removeAttribute("data-theme")
             root.classList.remove("dark")
+        } else {
+            root.classList.remove("dark")
+            root.classList.add("forest")
         }
         localStorage.setItem("theme", theme)
     }, [theme]);
 
-    const toggleTheme = () => setTheme((prevState) =>
-        (prevState === "light" ? "dark" : "light"))
+    const toggleTheme = (theme: Themes) => setTheme(theme)
 
     return <ThemeContext.Provider value={{theme, setTheme, toggleTheme}}>
         {children}

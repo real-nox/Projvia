@@ -31,8 +31,9 @@ export default function TopBarComponent
             <div className="flex gap-2 items-center">
                 <div>
                     {
-                        theme === "light" ? <Moon size={30} className={"text-text"} onClick={toggleTheme}/> :
-                            <Sun size={30} className={"text-text"} onClick={toggleTheme}/>
+                        theme === "light" ?
+                            <Moon size={30} className={"text-text"} onClick={() => toggleTheme("dark")}/> :
+                            <Sun size={30} className={"text-text"} onClick={() => toggleTheme('light')}/>
                     }
                 </div>
                 <IconOfName name={user!.username} size={10}/>
