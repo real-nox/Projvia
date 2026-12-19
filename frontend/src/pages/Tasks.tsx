@@ -1,5 +1,5 @@
 import {useOutletContext} from "react-router-dom";
-import type {UserOrganizations} from "../types/GlobalTypes.ts";
+import type {UserOrganizations} from "../utils/GlobalTypes.ts";
 import LineComponent from "../components/layout/LineComponent.tsx";
 
 export function Tasks() {

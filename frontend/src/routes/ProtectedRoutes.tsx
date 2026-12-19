@@ -2,7 +2,7 @@ import {Navigate, Outlet, useLocation} from "react-router-dom";
 import {useAuth} from "../hooks/UseAuth.tsx";
 import useGateTiming from "../utils/useGateTiming.ts";
 import AuthLoader from "../components/loading/AuthLoaderComponent.tsx";
-import {type Role} from "../types/GlobalTypes.ts";
+import {type Role} from "../utils/GlobalTypes.ts";
 
 export function ProtectedRoute({ roles, allowNoOrg = false, allowUnverified = false }: {roles?: Role, allowNoOrg?: boolean, allowUnverified? :boolean}) {
     const {user, status, fetchMe } = useAuth()

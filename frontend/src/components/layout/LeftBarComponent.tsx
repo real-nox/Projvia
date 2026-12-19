@@ -1,7 +1,17 @@
-import type {listBarOptions, Role, UserOrganizations} from "../../types/GlobalTypes.ts";
-import {NavLink, useParams} from "react-router-dom";
-import {Bell, BriefcaseBusiness, Building, ClipboardCheck, HomeIcon, Settings, UserGroup} from "lucide-react";
+import type {listBarOptions, Role, UserOrganizations} from "../../utils/GlobalTypes.ts";
+import {useParams} from "react-router-dom";
 import LineComponent from "./LineComponent.tsx";
+import {
+    Bell,
+    BriefcaseBusiness,
+    Building,
+    CalendarDays,
+    ClipboardCheck,
+    HomeIcon,
+    Settings,
+    UserGroup
+} from "lucide-react";
+import LeftBarOptionComponent from "../ui/LeftBarOptionComponent.tsx";
 
 export default function LeftBarComponent({currentOrganization}: { currentOrganization: UserOrganizations }) {
     const {slang} = useParams<{ slang: string }>();
@@ -14,6 +24,13 @@ export default function LeftBarComponent({currentOrganization}: { currentOrganiz
             label: "Overview",
             icon: <HomeIcon/>,
             to: `/${slang}/dashboard`,
+            roles: ["employee", "admin", "manager", "owner"]
+        },
+        {
+            id: "timeline",
+            label: "Timeline",
+            icon: <CalendarDays/>,
+            to: `/${slang}/timeline`,
             roles: ["employee", "admin", "manager", "owner"]
         },
         {
@@ -36,8 +53,17 @@ export default function LeftBarComponent({currentOrganization}: { currentOrganiz
             to: `/${slang}/notifications`,
             icon: <Bell/>,
             roles: ["employee", "admin", "manager", "owner"]
+        }
+    ]
+
+    const ManagementOption: listBarOptions[] = [
+        {
+            id: "manager",
+            label: "Team",
+            to: `/${slang}/team`,
+            icon: <UserGroup/>,
+            roles: ["manager", "admin", "owner"]
         },
-        {id: "manager", label: "Team", to: `/${slang}/team`, icon: <UserGroup/>, roles: ["manager", "admin", "owner"]},
         {
             id: "owner",
             label: "Organization",
@@ -47,6 +73,14 @@ export default function LeftBarComponent({currentOrganization}: { currentOrganiz
         },
     ]
 
+    const SettingOption: listBarOptions = {
+        id: "settings",
+        label: "Settings",
+        to: '/me/settings',
+        icon: <Settings/>,
+        roles: ["employee", "manager", "admin", "owner"]
+    }
+
     return (
         <aside
             className="group bg-surface w-18 hover:w-56 h-full border-r border-border p-3 flex flex-col gap-1.5 transition-[width] duration-200 overflow-hidden">
@@ -54,39 +88,17 @@ export default function LeftBarComponent({currentOrganization}: { currentOrganiz
                 RoleOption.filter((item) =>
                     item.roles.includes(role)
                 ).map((item) => (
-                    <NavLink
-                        key={item.id}
-                        to={item.to}
-                        className={({isActive}) =>
-                            `w-full px-3 py-2 rounded font-body text-sm transition-colors flex items-center gap-3 overflow-hidden ${
-                                isActive
-                                    ? "bg-primary text-on-primary font-medium"
-                                    : "text-text hover:bg-surface-2"
-                            }`}>
-                        <span className="shrink-0">{item.icon}</span>
-                        <span
-                            className="whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                            {item.label}
-                        </span>
-                    </NavLink>
+                    <LeftBarOptionComponent option={item}/>
                 ))
             }
             <LineComponent/>
-            <NavLink
-                key={"settings"}
-                to={`me/settings`}
-                className={({isActive}) =>
-                    `w-full px-3 py-2 rounded font-body text-sm transition-colors flex items-center gap-3 overflow-hidden ${
-                        isActive
-                            ? "bg-primary text-on-primary font-medium"
-                            : "text-text hover:bg-surface-2"
-                    }`}>
-                <span className="shrink-0"><Settings/></span>
-                <span
-                    className="whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                            Settings
-                        </span>
-            </NavLink>
+            {
+                ManagementOption.filter((item) => item.roles.includes(role)).map((item) => (
+                    <LeftBarOptionComponent option={item}/>
+                ))
+            }
+            <LineComponent/>
+            <LeftBarOptionComponent option={SettingOption}/>
 
 
         </aside>

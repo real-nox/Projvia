@@ -1,4 +1,4 @@
-import type {ThemeContextType} from "../types/GlobalTypes.ts";
+import type {ThemeContextType} from "../utils/GlobalTypes.ts";
 import {createContext, useContext} from "react";
 
 export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);

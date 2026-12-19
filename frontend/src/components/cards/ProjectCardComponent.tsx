@@ -1,4 +1,4 @@
-import type {Projects} from "../../types/GlobalTypes.ts";
+import type {Projects} from "../../utils/GlobalTypes.ts";
 import {useLocation, useNavigate} from "react-router-dom";
 
 export default function ProjectCardComponent({p}: { p: Projects }) {

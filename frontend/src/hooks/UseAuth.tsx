@@ -1,5 +1,5 @@
 import {createContext, useContext} from "react";
-import type {status, UserAuth} from "../types/GlobalTypes.ts";
+import type {status, UserAuth} from "../utils/GlobalTypes.ts";
 
 interface AuthContextType {
     status: status | null

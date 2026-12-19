@@ -1,4 +1,4 @@
-import type {UserOrganizations} from "../types/GlobalTypes.ts";
+import type {UserOrganizations} from "../utils/GlobalTypes.ts";
 import axios from "axios";
 
 const projectsApi = axios.create({baseURL: "http://localhost:5000/api/organization/projects", withCredentials: true});

@@ -1,5 +1,5 @@
 import {Navigate, useOutletContext} from "react-router-dom";
-import type {Projects, UserOrganizations} from "../types/GlobalTypes.ts";
+import type {Projects, UserOrganizations} from "../utils/GlobalTypes.ts";
 import {useEffect, useState} from "react";
 import LineComponent from "../components/layout/LineComponent.tsx";
 import ProjectCardComponent from "../components/cards/ProjectCardComponent.tsx";

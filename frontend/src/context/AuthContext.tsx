@@ -1,6 +1,6 @@
 import {type ReactNode, useCallback, useEffect, useMemo, useState} from "react";
 import axios from "axios";
-import type {status, UserAuth} from "../types/GlobalTypes.ts";
+import type {status, UserAuth} from "../utils/GlobalTypes.ts";
 import { AuthContext } from "../hooks/UseAuth.tsx";
 
 let accessToken: string | null = null

@@ -9,7 +9,7 @@ import {ThemeProvider} from "./context/ThemeContext.tsx";
 import RedirectRoute from "./routes/RedirectRoute.tsx";
 import VerifyEmail from "./pages/VerifyEmail.tsx";
 import OrganizationCreated from "./components/organization/OrganizationCreated.tsx";
-import Project from "./pages/ProjectPage.tsx";
+import Project from "./pages/Project.tsx";
 import {Tasks} from "./pages/Tasks.tsx";
 import Projects from "./pages/Projects.tsx";
 
@@ -30,17 +30,18 @@ function App() {
 
                 <Route element={<ProtectedRoute/>}>
                     <Route path='/created' element={<OrganizationCreated />} />
+                    <Route path='/me/settings' element={<Dashboard/>}/>
                     <Route path='/' element={<RedirectRoute/>}/>
 
                     <Route path='/:slang' element={<AppLayout/>}>
                         <Route index path="dashboard" element={<Dashboard/>}/>
+                        <Route path='timeline' element={<Dashboard />} />
                         <Route path='projects' element={<Projects/>}/>
                         <Route path='tasks' element={<Tasks/>}/>
                         <Route path='notifications' element={<Dashboard/>}/>
                         <Route path='team' element={<Dashboard/>}/>
                         <Route path='organization' element={<Dashboard/>}/>
                         <Route path='organization/settings' element={<Dashboard/>}/>
-                        <Route path='me/settings' element={<Dashboard/>}/>
 
                         { /* Projects */}
                         <Route path='projects/:id' element={<Project />} />

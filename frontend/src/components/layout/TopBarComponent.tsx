@@ -1,5 +1,5 @@
 import {useAuth} from "../../hooks/UseAuth.tsx";
-import type {UserOrganizations} from "../../types/GlobalTypes.ts";
+import type {UserOrganizations} from "../../utils/GlobalTypes.ts";
 import {useTheme} from "../../hooks/UseTheme.tsx";
 import {Moon, Sun} from "lucide-react";
 import OrganizationList from "../organization/OrganizationList.tsx";

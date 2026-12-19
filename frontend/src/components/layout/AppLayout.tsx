@@ -3,7 +3,7 @@ import LeftBarComponent from "./LeftBarComponent.tsx";
 import TopBarComponent from "./TopBarComponent.tsx";
 import {getOrg} from "../../api/organizationApi.ts";
 import {useCallback, useEffect, useState} from "react";
-import type {UserOrganizations} from "../../types/GlobalTypes.ts";
+import type {UserOrganizations} from "../../utils/GlobalTypes.ts";
 import AuthLoader from "../loading/AuthLoaderComponent.tsx";
 
 export default function AppLayout() {

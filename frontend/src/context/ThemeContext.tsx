@@ -1,5 +1,5 @@
 import {type ReactNode, useEffect, useState} from "react";
-import type {Themes} from "../types/GlobalTypes.ts";
+import type {Themes} from "../utils/GlobalTypes.ts";
 import {ThemeContext} from "../hooks/UseTheme.tsx";
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

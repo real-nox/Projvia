@@ -1,4 +1,4 @@
-import type {UserOrganizations} from "../../types/GlobalTypes.ts";
+import type {UserOrganizations} from "../../utils/GlobalTypes.ts";
 import {useEffect, useRef, useState} from "react";
 import IconOfName from "../layout/IconOfName.tsx";
 import {ChevronDown} from "lucide-react";
