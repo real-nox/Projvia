@@ -77,10 +77,10 @@ export interface listBarOptions {
     roles: Role[]
 }
 
-export type Themes = "light" | "dark"
+export type Themes = "light" | "dark" | "forest"
 
 export interface ThemeContextType {
     theme: Themes;
     setTheme: React.Dispatch<React.SetStateAction<Themes>>;
-    toggleTheme: () => void;
+    toggleTheme: (theme: Themes) => void;
 }

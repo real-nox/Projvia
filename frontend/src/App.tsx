@@ -12,6 +12,7 @@ import OrganizationCreated from "./components/organization/OrganizationCreated.t
 import Project from "./pages/Project.tsx";
 import {Tasks} from "./pages/Tasks.tsx";
 import Projects from "./pages/Projects.tsx";
+import Settings from "./pages/Settings.tsx";
 
 function App() {
     return (
@@ -30,7 +31,7 @@ function App() {
 
                 <Route element={<ProtectedRoute/>}>
                     <Route path='/created' element={<OrganizationCreated />} />
-                    <Route path='/me/settings' element={<Dashboard/>}/>
+                    <Route path='/me/settings' element={<Settings/>}/>
                     <Route path='/' element={<RedirectRoute/>}/>
 
                     <Route path='/:slang' element={<AppLayout/>}>
