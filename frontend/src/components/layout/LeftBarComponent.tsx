@@ -73,6 +73,8 @@ export default function LeftBarComponent({currentOrganization}: { currentOrganiz
         },
     ]
 
+    const isManager = (role === "manager" || role === "admin" || role === "owner")
+
     const SettingOption: listBarOptions = {
         id: "settings",
         label: "Settings",
@@ -91,11 +93,17 @@ export default function LeftBarComponent({currentOrganization}: { currentOrganiz
                     <LeftBarOptionComponent option={item}/>
                 ))
             }
-            <LineComponent/>
             {
-                ManagementOption.filter((item) => item.roles.includes(role)).map((item) => (
-                    <LeftBarOptionComponent option={item}/>
-                ))
+                isManager &&
+                <>
+                    <LineComponent/>
+                    {
+                        ManagementOption.filter((item) => item.roles.includes(role))
+                            .map(item => (
+                                <LeftBarOptionComponent option={item}/>
+                            ))
+                    }
+                </>
             }
             <LineComponent/>
             <LeftBarOptionComponent option={SettingOption}/>
