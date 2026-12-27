@@ -33,7 +33,8 @@ function App() {
                     <Route path='/' element={<RedirectRoute/>}/>
 
                     <Route path='/:slang' element={<AppLayout/>}>
-                        <Route index path="dashboard" element={<Dashboard/>}/>
+                        <Route index element={<Navigate to="dashboard" replace />}/>
+                        <Route path='dashboard' element={<Dashboard/>}/>
                         <Route path='timeline' element={<Dashboard />} />
                         <Route path='projects' element={<Projects/>}/>
                         <Route path='tasks' element={<Tasks/>}/>
