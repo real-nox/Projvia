@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import LeftBarOptionComponent from "../ui/LeftBarOptionComponent.tsx";
 
-export default function LeftBarComponent({currentOrganization}: { currentOrganization: UserOrganizations }) {
+export default function LeftBarComponent({currentOrganization, openSettings}: { currentOrganization: UserOrganizations, openSettings: () => void }) {
     const {slang} = useParams<{ slang: string }>();
 
     const role: Role = currentOrganization?.role.toLowerCase() as "owner" | "admin" | "manager" | "employee" ?? "employee"
@@ -78,7 +78,7 @@ export default function LeftBarComponent({currentOrganization}: { currentOrganiz
     const SettingOption: listBarOptions = {
         id: "settings",
         label: "Settings",
-        to: '/me/settings',
+        to: '?settings=me',
         icon: <Settings/>,
         roles: ["employee", "manager", "admin", "owner"]
     }
@@ -106,7 +106,7 @@ export default function LeftBarComponent({currentOrganization}: { currentOrganiz
                 </>
             }
             <LineComponent/>
-            <LeftBarOptionComponent option={SettingOption}/>
+            <LeftBarOptionComponent option={SettingOption} openModal={openSettings}/>
 
 
         </aside>

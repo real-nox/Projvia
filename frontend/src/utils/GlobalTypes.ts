@@ -67,6 +67,13 @@ export interface columnsTasks {
     color: string
 }
 
+export interface ModalLayoutProps {
+    isOpen: boolean;
+    onClose: () => void;
+    children: React.ReactNode;
+    title: string
+}
+
 export type status = "loading" | "error" | "anonymous" | "authenticated"
 
 export interface listBarOptions {
