@@ -1,9 +1,13 @@
 import {useTheme} from "../hooks/UseTheme.tsx";
-import type {Themes} from "../utils/GlobalTypes.ts";
+import type {SettingsOptions, Themes} from "../utils/GlobalTypes.ts";
 import {Moon, Shrub, Sun} from "lucide-react";
-import React from "react";
+import React, {useState} from "react";
+import LeftBarSettingsComponent from "../components/layout/LeftBarSettingsComponent.tsx";
+import {useAuth} from "../hooks/UseAuth.tsx";
 
 export default function Settings() {
+    const {user} = useAuth()
+    const [option, setOption] = useState<SettingsOptions>('account')
     const {toggleTheme, theme} = useTheme()
 
     const themes: { label: Themes, icon: React.ReactNode }[] = [
@@ -23,24 +27,36 @@ export default function Settings() {
 
     return (
         <div className={"bg-bg h-full flex"}>
-            <div className={"p-10 px-12"}>
-                <p className={"text-text font-body"}>Themes</p>
+            <LeftBarSettingsComponent currentOption={option} setOption={setOption}/>
+            <div className={"p-5"}>
                 {
-                    themes.map(t => (
-                        <div className={"text-text flex cursor-pointer"}
-                             style={{
-                                 color: t.label === theme ? 'var(--success)' : 'var(--text)'
-                             }}
-                        >
-                            {t.icon}
-                            <p
-                                key={t.label}
-                                onClick={() => toggleTheme(t.label)}>
+                    option == 'appearance' ? (
+                        <>
+                            <p className={"text-text font-body"}>Themes</p>
+                            {
+                                themes.map(t => (
+                                    <div className={"text-text flex cursor-pointer"}
+                                         style={{
+                                             color: t.label === theme ? 'var(--success)' : 'var(--text)'
+                                         }}
+                                    >
+                                        {t.icon}
+                                        <p
+                                            key={t.label}
+                                            onClick={() => toggleTheme(t.label)}>
 
-                                {t.label.toUpperCase()}
-                            </p>
-                        </div>
-                    ))
+                                            {t.label.toUpperCase()}
+                                        </p>
+                                    </div>
+                                ))
+                            }
+                        </>
+                    ) : (
+                        <>
+                            <p className={"text-text font-body"}>Account</p>
+                            {user?.username}
+                        </>
+                    )
                 }
             </div>
         </div>

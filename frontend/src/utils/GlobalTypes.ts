@@ -84,6 +84,13 @@ export interface listBarOptions {
     roles: Role[]
 }
 
+export interface listBarSettingsOptions {
+    id: SettingsOptions,
+    label: string;
+    icon: React.ReactNode
+}
+
+export type SettingsOptions = 'account' | 'appearance'
 export type Themes = "light" | "dark" | "forest"
 
 export interface ThemeContextType {
