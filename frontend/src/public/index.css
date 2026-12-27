@@ -38,3 +38,22 @@
     --warning: #E6B450;
     --danger: #FF7A64;
 }
+
+[data-theme="forest"] {
+    --bg: #0C1511;
+    --surface: #121D17;
+    --surface-2: #1A2A21;
+    --border: #25382C;
+    --text: #E6EFE2;
+    --muted: #8FA597;
+    --primary: #8ED3A8;
+    --on-primary: #0C1511;
+    --accent: #D3F25A;
+    --accent-ink: #D3F25A;
+    --on-accent: #0C1511;
+    --focus: #D3F25A;
+    --success: #6FD39A;
+    --info: #6DB7D6;
+    --warning: #E3B341;
+    --danger: #F0836B;
+}
