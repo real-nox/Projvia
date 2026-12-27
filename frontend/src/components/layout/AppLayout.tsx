@@ -21,24 +21,35 @@ export default function AppLayout() {
 
     const showSettings = params.get('settings') === 'me'
 
-    const openSettings = () => setParams({ settings: 'me' })
-    const closeSettings = () => setParams({})
+    const openSettings = () =>
+        setParams((prev) => {
+            prev.set('settings', 'me')
+            return prev
+        })
+
+    const closeSettings = () =>
+        setParams((prev) => {
+            prev.delete('settings')
+            return prev
+        }, {replace: true})
 
     //Load List of organizations
     useEffect(() => {
-        let active = false
+        let cancelled = false
 
         getOrg()
             .then((r) => {
-                if (!active) setOrganizationUser(r ?? [])
+                if (!cancelled) setOrganizationUser(r ?? [])
             })
-            .catch(() => setError(true))
+            .catch(() => {
+                if (!cancelled) setError(true)
+            })
             .finally(() => {
-                if (!active) setLoadingInfo(false)
+                if (!cancelled) setLoadingInfo(false)
             })
 
         return () => {
-            active = true
+            cancelled = true
         }
     }, [attempt])
 
@@ -60,7 +71,10 @@ export default function AppLayout() {
 
     if (loadingInfo) return <AuthLoader/>
 
-    if (error) return <AuthLoader onRetry={retry}/>
+    if (error) {
+        if (attempt >= 3) return <Navigate to={"/"} replace/>
+        return <AuthLoader onRetry={retry}/>
+    }
 
     if (!currentOrganization || !organizationUser) return <Navigate to={"/404"} replace/>
 
