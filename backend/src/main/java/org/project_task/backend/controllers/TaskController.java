@@ -22,7 +22,7 @@ public class TaskController {
     }
 
     @PostMapping("/{id}")
-    public ResponseEntity<?> getProjectTask(@PathVariable Long taskId, @AuthenticationPrincipal UserDetails user) {
-        return taskService.getProjectTaskService(taskId);
+    public ResponseEntity<?> getProjectTask(@PathVariable Long id, @AuthenticationPrincipal UserDetails user) {
+        return taskService.getProjectTaskService(id, user);
     }
 }
