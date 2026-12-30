@@ -1,7 +1,7 @@
 package org.project_task.backend.services;
 
 import org.project_task.backend.dto.StatusDTO;
-import org.project_task.backend.dto.TaskResponse;
+import org.project_task.backend.dto.TaskInfoDTO;
 import org.project_task.backend.entities.Task;
 import org.project_task.backend.entities.User;
 import org.project_task.backend.entities.enums.STATUS;
@@ -58,16 +58,17 @@ public class TaskService {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        TaskResponse reponse = new TaskResponse(
+        TaskInfoDTO response = new TaskInfoDTO(
                 task.getId(),
                 task.getTitle(),
-                task.getUpdatedAt(),
-                task.getCreatedAt(),
+                task.getUser().getId(),
                 task.getProject().getId(),
-                task.getStatus(),
-                task.getUser().getId()
+                task.getCreatedAt(),
+                task.getUpdatedAt(),
+                task.getStatus()
+
         );
 
-        return ResponseEntity.ok().body(reponse);
+        return ResponseEntity.ok().body(response);
     }
 }
