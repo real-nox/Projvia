@@ -4,3 +4,6 @@ const tasksApi = axios.create({baseURL: "http://localhost:5000/api/project/task"
 
 export const updateTaskStatus = async (id: number, status: string) =>
     await tasksApi.patch(`/${id}`, {status})
+
+export const getTaskById = async (id: number) =>
+    await tasksApi.post(`/${id}`);
