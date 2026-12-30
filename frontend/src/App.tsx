@@ -12,6 +12,7 @@ import OrganizationCreated from "./components/organization/OrganizationCreated.t
 import Project from "./pages/Project.tsx";
 import {Tasks} from "./pages/Tasks.tsx";
 import Projects from "./pages/Projects.tsx";
+import Task from "./pages/Task.tsx";
 
 function App() {
     return (
@@ -45,6 +46,8 @@ function App() {
 
                         { /* Projects */}
                         <Route path='projects/:id' element={<Project />} />
+                        { /* Tasks */}
+                        <Route path='projects/:projectId/tasks/:taskId' element={<Task />} />
                     </Route>
                 </Route>
 
