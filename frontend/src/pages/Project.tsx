@@ -3,12 +3,10 @@ import {Navigate, useLocation, useNavigate, useOutletContext, useParams} from "r
 import axios from "axios";
 import {useAuth} from "../hooks/UseAuth.tsx";
 import {getProjectById} from "../api/projectApi.ts";
-import type {columnsTasks, Project as ProjectData, Task, UserOrganizations} from "../utils/GlobalTypes.ts";
+import type {columnsTasks, PageState, Project as ProjectData, Task, UserOrganizations} from "../utils/GlobalTypes.ts";
 import LineComponent from "../components/layout/LineComponent.tsx";
 import {CardSkeleton, HeaderSkeleton} from "../components/loading/ContentLoadersComponents.tsx";
 import {updateTaskStatus} from "../api/taskApi.ts";
-
-type PageState = "loading" | "ready" | "notfound" | "error";
 
 const COLUMNS: columnsTasks[] = [
     {label: "TO DO", value: "todo", color: "warning"},
