@@ -1,9 +1,9 @@
 import {type SubmitEvent, useState} from "react"
-import { Circle, CircleCheck } from "lucide-react";
+import {Circle, CircleCheck, Eye, EyeClosed} from "lucide-react";
 import type {PasswordRestrictions, PasswordRules} from "../../utils/PasswordInterfaces.ts";
 import {useAuth} from "../../hooks/UseAuth.tsx";
 
-const passwordRules : PasswordRules[] = [
+const passwordRules: PasswordRules[] = [
     {
         id: "uppercase",
         label: "Uppercase letter",
@@ -39,8 +39,9 @@ export default function RegisterFormComponent({setUsername, username, setEmail, 
     password: string,
     username: string
 }) {
-    const { register } = useAuth()
+    const {register} = useAuth()
     const [showPwdOptions, setShowPwdOptions] = useState<boolean>(false)
+    const [showPwd, setShowPwd] = useState<boolean>(false)
     const [pwdRestrictions, setPwdRestrictions] = useState<PasswordRestrictions>({
         hasUpperCase: false,
         hasLowerCase: false,
@@ -66,7 +67,7 @@ export default function RegisterFormComponent({setUsername, username, setEmail, 
 
     const allRulesMet = passwordRules.every((rule) =>
         rule.isMet(password, pwdRestrictions)
-   )
+    )
     const RegisterSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault()
         setErrors(() => (
@@ -115,26 +116,52 @@ export default function RegisterFormComponent({setUsername, username, setEmail, 
                         )}
                     <div className="flex flex-col gap-1">
                         <label htmlFor="username" className={"text-text font-body"}>Username</label>
-                        <input id="username" className="text-muted bg-surface rounded border border-border p-2 font-body" type="text" placeholder="Rayane SIRRI" onInput={(e) => setUsername(e.currentTarget.value)}/>                   </div>
-                        {errors.usernameError && (<p className="text-[12px] text-danger">{errors.usernameError}</p>)}
+                        <input id="username"
+                               className="text-muted bg-surface rounded border border-border p-2 font-body" type="text"
+                               autoComplete="name"
+                               placeholder="Rayane SIRRI" onInput={(e) => setUsername(e.currentTarget.value)}/></div>
+                    {errors.usernameError && (<p className="text-[12px] text-danger">{errors.usernameError}</p>)}
                     <div className="flex flex-col gap-1">
                         <label htmlFor="email" className={"text-text font-body"}>Email</label>
-                        <input id="email" className="text-muted bg-surface rounded border border-border p-2 font-body" type="email" placeholder="rayane.sirri@uit.ac.ma" onInput={(e) => setEmail(e.currentTarget.value)}/>                   </div>
-                        {errors.emailError && (<p className="text-[12px] text-danger">{errors.emailError}</p>)}
+                        <input id="email"
+                               autoComplete="email"
+                               className="text-muted bg-surface rounded border border-border p-2 font-body"
+                               type="email" placeholder="rayane.sirri@uit.ac.ma"
+                               onInput={(e) => setEmail(e.currentTarget.value)}/></div>
+                    {errors.emailError && (<p className="text-[12px] text-danger">{errors.emailError}</p>)}
                     <div className="flex flex-col gap-1">
                         <label htmlFor="password" className={"text-text font-body"}>Password</label>
-                        <input id="password" className="text-muted bg-surface rounded border border-border p-2 font-body" type="password" placeholder="••••••••••••" onFocus={() => setShowPwdOptions(true)} onInput={(e) => passwordChecker(e.currentTarget.value)}/>
-                        {errors.passwordError && (<p className="text-[12px] text-danger">{errors.passwordError}</p>)}
+                        <div
+                            className="flex items-center bg-surface rounded border border-border p-2 focus-within:outline-1 focus-within:outline-solid focus-within:outline-text has-[input:-webkit-autofill]:bg-[#e8f0fe]">
+                            <input
+                                id="password"
+                                className="flex-1 min-w-0 text-muted bg-surface outline-0 font-body autofill:shadow-[inset_0_0_0_1000px_#e8f0fe] autofill:[-webkit-text-fill-color:#000]"
+                                type={showPwd ? "text" : "password"}
+                                placeholder="••••••••••••"
+                                required
+                                autoComplete="new-password"
+                                onFocus={() => setShowPwdOptions(true)}
+                                onInput={(e) => passwordChecker(e.currentTarget.value)}
+                            />
+                            <button
+                                type="button"
+                                aria-label={showPwd ? "Hide password" : "Show password"}
+                                className="text-text cursor-pointer [input:-webkit-autofill~&]:text-black"
+                                onClick={() => setShowPwd(!showPwd)}
+                            >
+                                {showPwd ? <EyeClosed/> : <Eye/>}
+                            </button>
+                        </div>
                     </div>
                     {showPwdOptions && (
-                    <ul className="space-y-1.5 text-sm">
+                        <ul className="space-y-1.5 text-sm">
                             {
                                 passwordRules.map((rule, i) => {
                                     const isMet = rule.isMet(password, pwdRestrictions);
                                     const Icon = isMet ? CircleCheck : Circle
                                     return (
                                         <li key={i}
-                                            className={`flex items-center gap-2 transition-colors ${ isMet ? "text-success" : "text-muted"}`}
+                                            className={`flex items-center gap-2 transition-colors ${isMet ? "text-success" : "text-muted"}`}
                                         >
                                             <Icon className="h-4 w-4 shrink-0" aria-hidden="true"/>
                                             <span>{rule.label}</span>
@@ -142,15 +169,17 @@ export default function RegisterFormComponent({setUsername, username, setEmail, 
                                     )
                                 })
                             }
-                    </ul>
+                        </ul>
                     )}
                     <div className="flex flex-col pt-1 pb-5">
-                        <button type="submit" className="bg-primary rounded border p-2 px-4.5 border-transparent text-on-primary font-body cursor-pointer transition-colors duration-500 enabled:hover:bg-muted disabled:opacity-70">
+                        <button type="submit"
+                                className="bg-primary rounded border p-2 px-4.5 border-transparent text-on-primary font-body cursor-pointer transition-colors duration-500 enabled:hover:bg-muted disabled:opacity-70">
                             Create account
                         </button>
                     </div>
                     <div className="flex flex-col gap-2 text-center">
-                        <span className="text-sm text-muted">Have an accout? <a href="/login" className="text-text underline">Sign up</a></span>
+                        <span className="text-sm text-muted">Have an account? <a href="/login"
+                                                                                className="text-text underline">Sign up</a></span>
                     </div>
                 </div>
             </form>
