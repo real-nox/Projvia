@@ -7,7 +7,6 @@ import java.time.Instant;
 public record TaskInfoDTO(
         Long id,
         String title,
-        String description,
         Long user_id,
         Long project_id,
         Instant created_at,

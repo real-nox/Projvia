@@ -18,9 +18,6 @@ public class Task {
     @Column(name = "title", nullable = false, length = Integer.MAX_VALUE)
     private String title;
 
-    @Column(name = "description", length = Integer.MAX_VALUE)
-    private String description;
-
     @Enumerated(EnumType.STRING)
     private STATUS status;
 

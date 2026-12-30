@@ -91,7 +91,6 @@ public class ProjectService {
                     (
                             task.getId(),
                             task.getTitle(),
-                            task.getDescription(),
                             task.getUser().getId(),
                             task.getProject().getId(),
                             task.getCreatedAt(),

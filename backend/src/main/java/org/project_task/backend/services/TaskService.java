@@ -61,7 +61,6 @@ public class TaskService {
         TaskInfoDTO response = new TaskInfoDTO(
                 task.getId(),
                 task.getTitle(),
-                task.getDescription(),
                 task.getUser().getId(),
                 task.getProject().getId(),
                 task.getCreatedAt(),
