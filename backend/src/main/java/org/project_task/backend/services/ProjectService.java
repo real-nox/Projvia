@@ -94,7 +94,9 @@ public class ProjectService {
                             task.getProject().getId(),
                             task.getCreatedAt(),
                             task.getUpdatedAt(),
-                            task.getStatus()));
+                            task.getStatus(),
+                            task.getDueTo()
+                    ));
         }
 
         ProjectInfoDTO infoDTO = new ProjectInfoDTO(

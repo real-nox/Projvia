@@ -65,7 +65,8 @@ public class TaskService {
                 task.getProject().getId(),
                 task.getCreatedAt(),
                 task.getUpdatedAt(),
-                task.getStatus()
+                task.getStatus(),
+                task.getDueTo()
 
         );
 

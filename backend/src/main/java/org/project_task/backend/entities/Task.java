@@ -32,6 +32,9 @@ public class Task {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
+    @Column(name = "updated_at")
+    private Instant dueTo;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

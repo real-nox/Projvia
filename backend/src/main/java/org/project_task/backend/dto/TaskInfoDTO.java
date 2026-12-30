@@ -11,6 +11,7 @@ public record TaskInfoDTO(
         Long project_id,
         Instant created_at,
         Instant updated_at,
-        STATUS status
+        STATUS status,
+        Instant due_to
 ) {
 }
