@@ -88,8 +88,10 @@ public class ProjectService {
 
         for (Task task : projectTasks) {
             tasks.add(new TaskInfoDTO
-                    (task.getId(),
+                    (
+                            task.getId(),
                             task.getTitle(),
+                            task.getDescription(),
                             task.getUser().getId(),
                             task.getProject().getId(),
                             task.getCreatedAt(),
