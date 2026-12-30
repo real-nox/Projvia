@@ -61,6 +61,8 @@ export interface Task {
 
 export type taskStatus = "todo" | "ongoing" | "completed"
 
+export type PageState = "loading" | "ready" | "notfound" | "error";
+
 export interface columnsTasks {
     label: string
     value: taskStatus,
