@@ -1,5 +1,5 @@
 import {type DragEvent, type KeyboardEvent, useCallback, useEffect, useMemo, useState} from "react";
-import {Navigate, useOutletContext, useParams} from "react-router-dom";
+import {Navigate, useLocation, useNavigate, useOutletContext, useParams} from "react-router-dom";
 import axios from "axios";
 import {useAuth} from "../hooks/UseAuth.tsx";
 import {getProjectById} from "../api/projectApi.ts";
@@ -25,6 +25,8 @@ const formatDate = (iso?: string) =>
 
 export default function Project() {
     const {id} = useParams<{ id: string }>();
+    const location = useLocation()
+    const navigate = useNavigate()
     const projectId = Number(id);
     const {user} = useAuth();
     const {currentOrganization} = useOutletContext<{ currentOrganization: UserOrganizations }>();
@@ -237,7 +239,7 @@ export default function Project() {
                                     tasks.map((t) => {
                                         const movable = canMove(t);
                                         return (
-                                            <article
+                                            <button
                                                 key={t.id}
                                                 tabIndex={0}
                                                 draggable={movable}
@@ -249,11 +251,12 @@ export default function Project() {
                                                 className={`w-full rounded border border-border bg-surface p-5 text-start focus-visible:outline-2 focus-visible:outline-accent ${
                                                     movable ? "active:cursor-grabbing" : "cursor-default"
                                                 } ${draggingId === t.id ? "opacity-40" : ""}`}
+                                                onClick={() => navigate(`${location.pathname}/tasks/${t.id}`, {replace: true})}
                                             >
                                                 <p className="font-head text-[15px] text-text">{code("TK", t.id)}</p>
                                                 <p className="font-body text-[11px] text-muted">{t.title}</p>
                                                 <p className="font-body text-[13px] text-muted">{formatDate(t.created_at)}</p>
-                                            </article>
+                                            </button>
                                         );
                                     })
                                 )}
