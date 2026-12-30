@@ -32,7 +32,7 @@ public class Task {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
-    @Column(name = "updated_at")
+    @Column(name = "due_to")
     private Instant dueTo;
 
     @CreationTimestamp
