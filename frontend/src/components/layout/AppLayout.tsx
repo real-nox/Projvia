@@ -10,7 +10,7 @@ import Settings from "../../pages/Settings.tsx";
 
 export default function AppLayout() {
     const [params, setParams] = useSearchParams();
-    const {slang} = useParams()
+    const {slug} = useParams()
     const {pathname} = useLocation()
     const navigate = useNavigate()
 
@@ -60,7 +60,7 @@ export default function AppLayout() {
     }
 
     //Current org
-    const currentOrganization = organizationUser?.find((org) => org.slang === slang)
+    const currentOrganization = organizationUser?.find((org) => org.slang === slug)
 
     const selectOrganization = useCallback((org: UserOrganizations) => {
         const section = pathname.split("/").slice(2).join("/") || "dashboard"

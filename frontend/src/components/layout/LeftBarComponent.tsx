@@ -14,7 +14,7 @@ import {
 import LeftBarOptionComponent from "../ui/LeftBarOptionComponent.tsx";
 
 export default function LeftBarComponent({currentOrganization, openSettings}: { currentOrganization: UserOrganizations, openSettings: () => void }) {
-    const {slang} = useParams<{ slang: string }>();
+    const {slug} = useParams<{ slug: string }>();
 
     const role: Role = currentOrganization?.role.toLowerCase() as "owner" | "admin" | "manager" | "employee" ?? "employee"
 
@@ -23,34 +23,34 @@ export default function LeftBarComponent({currentOrganization, openSettings}: { 
             id: "overview",
             label: "Overview",
             icon: <HomeIcon/>,
-            to: `/${slang}/dashboard`,
+            to: `/${slug}/dashboard`,
             roles: ["employee", "admin", "manager", "owner"]
         },
         {
             id: "timeline",
             label: "Timeline",
             icon: <CalendarDays/>,
-            to: `/${slang}/timeline`,
+            to: `/${slug}/timeline`,
             roles: ["employee", "admin", "manager", "owner"]
         },
         {
             id: "projects",
             label: "Projects",
             icon: <BriefcaseBusiness/>,
-            to: `/${slang}/projects`,
+            to: `/${slug}/projects`,
             roles: ["employee", "owner", "manager", "admin"]
         },
         {
             id: "tasks",
             label: "Tasks",
-            to: `/${slang}/tasks`,
+            to: `/${slug}/tasks`,
             icon: <ClipboardCheck/>,
             roles: ["employee", "owner", "manager", "admin"]
         },
         {
             id: "notifications",
             label: "Notifications",
-            to: `/${slang}/notifications`,
+            to: `/${slug}/notifications`,
             icon: <Bell/>,
             roles: ["employee", "admin", "manager", "owner"]
         }
@@ -60,7 +60,7 @@ export default function LeftBarComponent({currentOrganization, openSettings}: { 
         {
             id: "manager",
             label: "Team",
-            to: `/${slang}/team`,
+            to: `/${slug}/team`,
             icon: <UserGroup/>,
             roles: ["manager", "admin", "owner"]
         },
@@ -68,7 +68,7 @@ export default function LeftBarComponent({currentOrganization, openSettings}: { 
             id: "owner",
             label: "Organization",
             icon: <Building/>,
-            to: `/${slang}/organization/settings`,
+            to: `/${slug}/organization/settings`,
             roles: ["owner"]
         },
     ]

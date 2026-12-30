@@ -52,6 +52,7 @@ export interface Project {
 export interface Task {
     id: number
     title: string
+    description: string
     user_id: number
     project_id: number
     status: taskStatus

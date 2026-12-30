@@ -33,7 +33,7 @@ function App() {
                     <Route path='/created' element={<OrganizationCreated />} />
                     <Route path='/' element={<RedirectRoute/>}/>
 
-                    <Route path='/:slang' element={<AppLayout/>}>
+                    <Route path='/:slug' element={<AppLayout/>}>
                         <Route index element={<Navigate to="dashboard" replace />}/>
                         <Route path='dashboard' element={<Dashboard/>}/>
                         <Route path='timeline' element={<Dashboard />} />

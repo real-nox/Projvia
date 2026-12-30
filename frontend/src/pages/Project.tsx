@@ -7,6 +7,7 @@ import type {columnsTasks, PageState, Project as ProjectData, Task, UserOrganiza
 import LineComponent from "../components/layout/LineComponent.tsx";
 import {CardSkeleton, HeaderSkeleton} from "../components/loading/ContentLoadersComponents.tsx";
 import {updateTaskStatus} from "../api/taskApi.ts";
+import {code, formatDate} from "../utils/GlobalFunctions.ts";
 
 const COLUMNS: columnsTasks[] = [
     {label: "TO DO", value: "todo", color: "warning"},
@@ -14,12 +15,6 @@ const COLUMNS: columnsTasks[] = [
     {label: "COMPLETED", value: "completed", color: "success"},
 ];
 
-const code = (prefix: string, n: number) => `${prefix}-${String(n).padStart(3, "0")}`;
-
-const formatDate = (iso?: string) =>
-    iso
-        ? new Date(iso).toLocaleString("en-GB", {day: "numeric", month: "long", hour: "numeric", minute: "2-digit"})
-        : "";
 
 export default function Project() {
     const {id} = useParams<{ id: string }>();
@@ -253,7 +248,7 @@ export default function Project() {
                                             >
                                                 <p className="font-head text-[15px] text-text">{code("TK", t.id)}</p>
                                                 <p className="font-body text-[11px] text-muted">{t.title}</p>
-                                                <p className="font-body text-[13px] text-muted">{formatDate(t.created_at)}</p>
+                                                <p className="font-body text-[13px] text-muted">{formatDate(t.due_to)}</p>
                                             </button>
                                         );
                                     })
