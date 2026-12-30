@@ -20,4 +20,9 @@ public class TaskController {
     public ResponseEntity<?> updateProjectTask(@PathVariable Long id, @RequestBody StatusDTO status, @AuthenticationPrincipal UserDetails user) {
         return taskService.updateTaskService(id, status, user);
     }
+
+    @PostMapping("/{id}")
+    public ResponseEntity<?> getProjectTask(@PathVariable Long taskId, @AuthenticationPrincipal UserDetails user) {
+        return taskService.getProjectTaskService(taskId);
+    }
 }

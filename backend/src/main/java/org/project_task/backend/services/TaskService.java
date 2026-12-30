@@ -1,10 +1,12 @@
 package org.project_task.backend.services;
 
 import org.project_task.backend.dto.StatusDTO;
+import org.project_task.backend.dto.TaskResponse;
 import org.project_task.backend.entities.Task;
 import org.project_task.backend.entities.User;
 import org.project_task.backend.entities.enums.STATUS;
 import org.project_task.backend.repositories.TaskRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -41,5 +43,31 @@ public class TaskService {
         taskRepository.save(task);
 
         return ResponseEntity.ok().build();
+    }
+
+    public ResponseEntity<?> getProjectTaskService(Long taskId, UserDetails user) {
+        User u = authService.getUser(user);
+
+        if(u == null) return ResponseEntity.notFound().build();
+
+        //Membership
+        Task task = taskRepository.findById(taskId).orElse(null);
+
+        if (task == null) return ResponseEntity.notFound().build();
+        if (!task.getUser().equals(u)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        TaskResponse reponse = new TaskResponse(
+                task.getId(),
+                task.getTitle(),
+                task.getUpdatedAt(),
+                task.getCreatedAt(),
+                task.getProject().getId(),
+                task.getStatus(),
+                task.getUser().getId()
+        );
+
+        return ResponseEntity.ok().body(reponse);
     }
 }
