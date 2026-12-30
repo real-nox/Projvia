@@ -17,7 +17,7 @@ const COLUMNS: columnsTasks[] = [
 
 
 export default function Project() {
-    const {id} = useParams<{ id: string }>();
+    const {id, slug} = useParams<{ id: string, slug: string }>();
     const location = useLocation()
     const navigate = useNavigate()
     const projectId = Number(id);
@@ -177,7 +177,14 @@ export default function Project() {
                 <HeaderSkeleton/>
             ) : (
                 <div className="grid gap-2 pb-2">
-                    <p className="font-mono text-[11px] text-text">PROJECTS / {code("PR", project.project_id)}</p>
+                                        <span className="font-mono text-[11px] text-text">
+
+                     <span className={"hover:underline cursor-pointer"}
+                           onClick={() => navigate(`/${slug}/projects/`, {replace: true})}>
+                              PROJECTS
+                        </span>
+                    <span className="font-mono text-[11px] text-text"> / {code("PR", project.project_id)}</span>
+                                        </span>
                     <h1 className="font-head text-[2.5rem] text-text">{project.label}</h1>
                     <p className="font-mono text-[11px] text-text">{project.description}</p>
                     <p className="font-mono text-[11px] text-text">
