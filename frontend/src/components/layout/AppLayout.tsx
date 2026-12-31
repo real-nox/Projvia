@@ -25,6 +25,8 @@ export default function AppLayout() {
     const [error, setError] = useState<boolean>(false);
     const [attempt, setAttempt] = useState(0)
 
+    const [projectsVersion, setProjectsVersion] = useState(0)
+
     const showSettings = params.get('settings') === 'me'
     const showCreateProject = user && highAuthority(user.role) && params.get('create') === 'project'
 
@@ -109,13 +111,18 @@ export default function AppLayout() {
             <div className={"h-[92vh] w-screen flex"}>
                 <LeftBarComponent currentOrganization={currentOrganization} openSettings={openSettings}/>
                 <div className={"w-full p-10 px-12"}>
-                    <Outlet context={{currentOrganization}}/>
+                    <Outlet context={{currentOrganization, projectsVersion}}/>
                     {showSettings && <ModalLayout title={"Settings"} isOpen={showSettings} onClose={closeSettings}>
                         <Settings/>
                     </ModalLayout>}
                     {(showCreateProject && organizationMembers) &&
                         <CreationModalLayout description={"Group related tasks in one place."} isOpen={showCreateProject} onClose={closeCreateProject} title={"New project"} size={"min(100vw,30rem)"}>
-                            <ProjectCreate users={organizationMembers} onClose={closeSettings}/>
+                            <ProjectCreate
+                                users={organizationMembers}
+                                currentOrganization={currentOrganization}
+                                onClose={closeCreateProject}
+                                onCreated={() => setProjectsVersion((v) => v + 1)}
+                            />
                         </CreationModalLayout>}
                 </div>
             </div>

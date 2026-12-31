@@ -88,6 +88,14 @@ export interface ModalLayoutProps {
 
 export type Member = { id: number; username: string, role: Role };
 
+export type NewProject = {
+    title: string;
+    description: string;
+    dueTo: string | null;
+    memberIds: number[];
+    orgId: number
+};
+
 export type status = "loading" | "error" | "anonymous" | "authenticated"
 
 export interface listBarOptions {

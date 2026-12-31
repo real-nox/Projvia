@@ -1,5 +1,6 @@
 package org.project_task.backend.controllers;
 
+import org.project_task.backend.dto.CreateProjectDTO;
 import org.project_task.backend.dto.CurrentOrganizationDTO;
 import org.project_task.backend.services.ProjectService;
 import org.springframework.data.crossstore.ChangeSetPersister;
@@ -26,5 +27,11 @@ public class ProjectController {
     @PostMapping("/{id}")
     public ResponseEntity<?> getProjectById(@PathVariable Long id, @AuthenticationPrincipal UserDetails details) throws ChangeSetPersister.NotFoundException {
         return projectService.getProjectService(id, details);
+    }
+
+    //Create
+    @PostMapping("/create")
+    public ResponseEntity<?> createProject(@RequestBody CreateProjectDTO requestBody, @AuthenticationPrincipal UserDetails details) {
+        return projectService.createProjectService(requestBody, details);
     }
 }

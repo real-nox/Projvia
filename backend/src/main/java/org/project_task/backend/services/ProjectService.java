@@ -1,14 +1,11 @@
 package org.project_task.backend.services;
 
-import org.project_task.backend.dto.CurrentOrganizationDTO;
-import org.project_task.backend.dto.ProjectInfoDTO;
-import org.project_task.backend.dto.ProjectsDTO;
-import org.project_task.backend.dto.TaskInfoDTO;
+import jakarta.transaction.Transactional;
+import org.project_task.backend.dto.*;
 import org.project_task.backend.entities.*;
-import org.project_task.backend.repositories.OrganizationUserRepository;
-import org.project_task.backend.repositories.ProjectMemberRepository;
-import org.project_task.backend.repositories.ProjectRepository;
+import org.project_task.backend.repositories.*;
 import org.springframework.data.crossstore.ChangeSetPersister;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -24,13 +21,15 @@ public class ProjectService {
     private final OrganizationUserRepository organizationUserRepository;
     private final ProjectMemberRepository projectMemberRepository;
     private final TaskService taskService;
+    private final UserRepository userRepository;
 
-    public ProjectService(AuthService authService, ProjectRepository projectRepository, OrganizationUserRepository organizationUserRepository, ProjectMemberRepository projectMemberRepository, TaskService taskService) {
+    public ProjectService(AuthService authService, ProjectRepository projectRepository, OrganizationUserRepository organizationUserRepository, ProjectMemberRepository projectMemberRepository, TaskService taskService, UserRepository userRepository) {
         this.authService = authService;
         this.projectRepository = projectRepository;
         this.organizationUserRepository = organizationUserRepository;
         this.projectMemberRepository = projectMemberRepository;
         this.taskService = taskService;
+        this.userRepository = userRepository;
     }
 
     public ResponseEntity<List<ProjectsDTO>> getProjectsService(CurrentOrganizationDTO organizationDTO, @AuthenticationPrincipal UserDetails details) {
@@ -111,5 +110,49 @@ public class ProjectService {
                 tasks
         );
         return ResponseEntity.ok(infoDTO);
+    }
+
+    @Transactional
+    public ResponseEntity<?> createProjectService(CreateProjectDTO requestBody, UserDetails details) {
+        User u = authService.getUser(details);
+        if (u == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        OrganizationUser currentOrgMember = organizationUserRepository
+                .findByUserIdAndOrganizationId(u.getId(), requestBody.orgId())
+                .orElse(null);
+        if (currentOrgMember == null) return ResponseEntity.notFound().build();
+
+        if (!currentOrgMember.getRole().highAuthority())
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+
+        Project project = new Project();
+        project.setOrganization(currentOrgMember.getOrganization());
+        project.setLabel(requestBody.title());
+        project.setDescription(requestBody.description());
+        project.setDueTo(requestBody.dueTo());
+        projectRepository.save(project);
+
+        List<Integer> ids = requestBody.memberIds() == null ? List.of() : requestBody.memberIds();
+
+        System.out.println(userRepository.findAllById(ids));
+
+        List<ProjectMember> members = userRepository.findAllById(ids).stream()
+                .filter(user -> organizationUserRepository
+                        .findByUserIdAndOrganizationId(user.getId(), requestBody.orgId())
+                        .isPresent())
+                .map(user -> {
+                    System.out.println(user);
+                    ProjectMember member = new ProjectMember();
+                    member.setId(new ProjectMemberId(project.getId(), user.getId()));
+                    member.setProject(project);
+                    member.setUser(user);
+                    return member;
+                })
+                .toList();
+        projectMemberRepository.saveAll(members);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ProjectCreatedDTO(
+                project.getId(),
+                members.stream().map(m -> m.getUser().getId()).toList()));
     }
 }

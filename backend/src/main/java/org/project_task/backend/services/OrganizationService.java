@@ -99,7 +99,7 @@ public class OrganizationService {
         List<OrgMembersDTO> orgMembersDTO = new ArrayList<>();
 
         for (OrganizationUser oM: orgMembers) {
-            orgMembersDTO.add(new OrgMembersDTO(oM.getId(), oM.getUser().getUsername(), oM.getRole()));
+            orgMembersDTO.add(new OrgMembersDTO(oM.getUser().getId(), oM.getUser().getUsername(), oM.getRole()));
         }
 
         return ResponseEntity.ok(orgMembersDTO);
