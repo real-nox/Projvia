@@ -1,0 +1,88 @@
+.sx-react-calendar-wrapper {
+    width: 100%;
+    height: clamp(500px, 65vh, 800px);
+    border: 1px solid var(--text);
+}
+
+.sx-react-calendar-wrapper .sx__calendar-wrapper,
+.sx-react-calendar-wrapper .sx__calendar-wrapper * {
+    font-family: var(--font-body), monospace;
+}
+
+.sx__calendar-wrapper,
+.sx__date-picker-wrapper,
+.sx__date-picker-wrapper *,
+.sx__week-grid__date--is-today .sx__week-grid__day-name,
+.sx__week-grid__day-name,
+.sx__calendar-header .sx__today-button{
+    color: var(--text);
+}
+
+.sx__date-picker__day.sx__date-picker__day--selected {
+    background-color: var(--accent-ink);
+    color: var(--on-primary);
+}
+
+.sx__week-grid__date-number {
+    color: var(--muted);
+}
+.sx__calendar {
+    border: none;
+    border-radius: 0;
+    background-color: var(--surface);
+}
+
+.sx__calendar-header .sx__today-button:hover,
+.sx__calendar-header .sx__today-button:focus,
+.sx__chevron-wrapper .sx__chevron:hover,
+.sx__chevron-wrapper:hover,
+.sx__chevron-wrapper:focus,
+.sx__view-selection-selected-item:hover,
+.sx__week-header {
+    background-color: var(--surface-2);
+}
+
+.sx__chevron-wrapper .sx__chevron,
+.sx__date-input--active .sx__date-input {
+    border-color: var(--text);
+    outline-color: var(--text);
+}
+
+.sx__view-selection-items,
+.sx__date-input,
+.sx__date-picker-wrapper,
+.sx__date-picker-popup {
+    background-color: var(--surface);
+}
+
+.sx__view-selection-item:hover,
+.sx__view-selection-item.is-selected:hover {
+    background-color: var(--border);
+}
+.sx__view-selection-item.is-selected {
+    background-color: var(--bg);
+}
+
+.sx__date-picker__day.is-leading-or-trailing {
+    color: var(--accent);
+}
+
+.sx__date-picker__day.is-leading-or-trailing:hover,
+.sx__week-grid__date--is-today .sx__week-grid__date-number{
+    background-color: var(--accent-ink);
+    color: var(--text);
+}
+
+.sx__date-picker__day.sx__date-picker__day--today {
+    background-color: var(--info);
+}
+
+.sx__date-picker__day:hover {
+    background-color: var(--accent-ink) !important;
+    color: var(--primary);
+}
+
+.sx__date-picker__day:focus {
+    border-color: var(--accent-ink);
+    outline-color: var(--accent-ink);
+}

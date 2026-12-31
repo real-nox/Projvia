@@ -7,3 +7,6 @@ export const updateTaskStatus = async (id: number, status: string) =>
 
 export const getTaskById = async (id: number) =>
     await tasksApi.post(`/${id}`);
+
+export const getTaskByUser = async (id: number, organizationSlug: string) =>
+    await tasksApi.post(`/tasks`, { id, organizationSlug });

@@ -13,6 +13,7 @@ import Project from "./pages/Project.tsx";
 import {Tasks} from "./pages/Tasks.tsx";
 import Projects from "./pages/Projects.tsx";
 import Task from "./pages/Task.tsx";
+import {Calendar} from "./pages/Calendar.tsx";
 
 function App() {
     return (
@@ -36,7 +37,7 @@ function App() {
                     <Route path='/:slug' element={<AppLayout/>}>
                         <Route index element={<Navigate to="dashboard" replace />}/>
                         <Route path='dashboard' element={<Dashboard/>}/>
-                        <Route path='timeline' element={<Dashboard />} />
+                        <Route path='timeline' element={<Calendar />} />
                         <Route path='projects' element={<Projects/>}/>
                         <Route path='tasks' element={<Tasks/>}/>
                         <Route path='notifications' element={<Dashboard/>}/>

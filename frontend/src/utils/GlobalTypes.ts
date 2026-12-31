@@ -54,6 +54,7 @@ export interface Task {
     title: string
     description: string
     user_id: number
+    username?: string
     project_id: number
     status: taskStatus
     updated_at: string
