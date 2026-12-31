@@ -2,16 +2,7 @@ import {type ReactNode, useCallback, useEffect, useMemo, useState} from "react";
 import axios from "axios";
 import type {status, UserAuth} from "../utils/GlobalTypes.ts";
 import { AuthContext } from "../hooks/UseAuth.tsx";
-
-let accessToken: string | null = null
-
-const api = axios.create({ baseURL: "http://localhost:5000/api", withCredentials: true });
-
-api.interceptors.request.use((config) => {
-    if (accessToken)
-        config.headers.Authorization = `Bearer ${accessToken}`;
-    return config;
-})
+import {api, setAccessToken, setOnExpired} from "../api/clientApi.ts";
 
 const getError = (err: unknown, fallback: string) =>
     axios.isAxiosError(err) ? err.response?.data?.error ?? fallback : fallback
@@ -35,36 +26,32 @@ export default function AuthProvider({ children }: { children : ReactNode }) {
         }
     }, []);
 
+    useEffect(() => {
+        setOnExpired(() => {
+            setUser(null);
+            setAccessKey(null);
+            setStatus("anonymous");
+        });
+    }, []);
+
     //Refresh
     useEffect(() => {
-        fetchMe();
-    }, [fetchMe])
-
-
-    /* api.post('/refresh')
-         .then(({ data }) => {
-             if (!active) return
-             accessToken = data.accessToken ?? null
-             console.log(data)
-             setAccessKey(accessToken)
-             if (data.user) setUser(data.user)
-         })
-         .catch(() => {
-             if (!active) return;
-             accessToken = null;
-             setAccessKey(null);
-             setUser(null);
-         })
-         .finally(() => setLoading(false))
-*/
+        api.post("/auth/refresh")
+            .then(({data}) => {
+                setAccessToken(data.accessToken);
+                setAccessKey(data.accessToken);
+            })
+            .catch(() => setAccessToken(null))
+            .finally(() => fetchMe());
+    }, [fetchMe]);
 
     //Register
     const register = useCallback(async (username: string, email: string, password: string) => {
         try {
             const {data} = await api.post('/auth/register', {username, email, password});
+            setAccessToken(data.accessToken);
+            setAccessKey(data.accessToken);
             await fetchMe()
-            accessToken = data.accessToken;
-            setAccessKey(data.accessKey)
             return {success: true, error: ""};
         } catch (err) {
             return {success: false, error: getError(err, "Registration failed")};
@@ -74,10 +61,10 @@ export default function AuthProvider({ children }: { children : ReactNode }) {
     //Login
     const login = useCallback(async (email: string, password: string) => {
         try {
-            const {data} = await api.post('/auth/login', { email, password });
-            await fetchMe()
-            accessToken = data.accessToken;
-            setAccessKey(data.accessKey)
+            const {data} = await api.post('/auth/login', {email, password});
+            setAccessToken(data.accessToken);
+            setAccessKey(data.accessToken);
+            await fetchMe();
             return {success: true, error: ""};
         } catch (err) {
             return {success: false, error: getError(err, "Login failed")};
@@ -89,7 +76,6 @@ export default function AuthProvider({ children }: { children : ReactNode }) {
         try {
             await api.post("/auth/logout");
         } finally {
-            accessToken = null;
             setAccessKey(null);
             setUser(null);
             setStatus("anonymous");

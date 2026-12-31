@@ -20,7 +20,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.net.CookieManager;
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
@@ -116,23 +115,17 @@ public class AuthService {
     }
 
     public ResponseEntity<?> logoutUserService(HttpServletResponse response) {
-        CookieManager cookieManager = new CookieManager();
+        response.addHeader(HttpHeaders.SET_COOKIE, expireCookie("ssid", "/").toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, expireCookie("ssidR", "/api/auth/refresh").toString());
 
-        cookieManager.getCookieStore().removeAll();
-
-        response.addHeader(HttpHeaders.SET_COOKIE, expireCookies("ssid").toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, expireCookies("ssidR").toString());
-
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(Map.of("success", true, "error", "null"));
+        return ResponseEntity.ok(Map.of("success", true));
     }
 
-    public ResponseCookie expireCookies(String name) {
+    private ResponseCookie expireCookie(String name, String path) {
         return ResponseCookie.from(name, "")
                 .httpOnly(true)
                 .secure(true)
-                .path("/")
+                .path(path)
                 .sameSite("Lax")
                 .maxAge(0)
                 .build();
@@ -171,5 +164,18 @@ public class AuthService {
     public User getUser(@AuthenticationPrincipal UserDetails details) {
         long user_id = Long.parseLong(details.getUsername());
         return userRepository.findUsersById(user_id).orElse(null);
+    }
+
+    public ResponseEntity<?> refreshUserService(HttpServletResponse response, String refreshCookie) {
+        if (refreshCookie == null || refreshCookie.isEmpty()) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        String username = jwtService.extractUsername(refreshCookie);
+
+        System.out.println(username);
+        User u = userRepository.findUsersById(Long.valueOf(username)).orElse(null);
+
+        if (u == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        return createCookies(response, u);
     }
 }

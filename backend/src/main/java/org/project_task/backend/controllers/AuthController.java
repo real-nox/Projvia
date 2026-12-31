@@ -53,8 +53,7 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<?> refreshUser() {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(Map.of("success", true));
+    public ResponseEntity<?> refreshUser(HttpServletResponse response, @CookieValue(name = "ssidR") String cookie) {
+        return authService.refreshUserService(response, cookie);
     }
 }
