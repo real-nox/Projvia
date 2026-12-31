@@ -86,6 +86,8 @@ export interface ModalLayoutProps {
     size?: string
 }
 
+export type Member = { id: number; username: string, role: Role };
+
 export type status = "loading" | "error" | "anonymous" | "authenticated"
 
 export interface listBarOptions {

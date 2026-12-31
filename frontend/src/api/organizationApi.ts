@@ -12,3 +12,8 @@ export const getOrg: () => Promise<UserOrganizations[] | null> = async () => {
     const result = await orgAPI.get("/");
     return result.data;
 };
+
+export const getOrgMembers = async (slug: string) => {
+    const result = await orgAPI.post(`/${slug}/members`);
+    return result;
+}
