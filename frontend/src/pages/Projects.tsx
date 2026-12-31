@@ -1,4 +1,4 @@
-import {Navigate, useOutletContext} from "react-router-dom";
+import {Navigate, useOutletContext, useSearchParams} from "react-router-dom";
 import type {Projects, UserOrganizations} from "../utils/GlobalTypes.ts";
 import {useEffect, useState} from "react";
 import LineComponent from "../components/layout/LineComponent.tsx";
@@ -9,10 +9,17 @@ import {Plus} from "lucide-react";
 import {getOrgProjectsByUser} from "../api/projectApi.ts";
 
 export default function Projects() {
+    const [params, setParams] = useSearchParams();
     const {user} = useAuth();
     const {currentOrganization} = useOutletContext<{ currentOrganization: UserOrganizations }>()
     const [projects, setProjects] = useState<Projects[] | null>(null)
     const [loading, setLoading] = useState<boolean>(true)
+
+    const openCreateProject = () =>
+        setParams((prev) => {
+            prev.set('create', 'project')
+            return prev
+        })
 
     //fetch Projects
     useEffect(() => {
@@ -43,6 +50,7 @@ export default function Projects() {
                     {
                         (currentOrganization.role.toLowerCase() === "owner" || currentOrganization.role === "admin") &&
                         <button
+                            onClick={openCreateProject}
                             className="rounded border border-border text-on-primary flex items-center p-2 bg-primary">
                             <Plus/>New project
                         </button>

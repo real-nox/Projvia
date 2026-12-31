@@ -7,6 +7,7 @@ import type {UserOrganizations} from "../../utils/GlobalTypes.ts";
 import AuthLoader from "../loading/AuthLoaderComponent.tsx";
 import ModalLayout from "./ModalLayout.tsx";
 import Settings from "../../pages/Settings.tsx";
+import ProjectCreate from "../cards/ProjectCreate.tsx";
 
 export default function AppLayout() {
     const [params, setParams] = useSearchParams();
@@ -20,6 +21,7 @@ export default function AppLayout() {
     const [attempt, setAttempt] = useState(0)
 
     const showSettings = params.get('settings') === 'me'
+    const showCreateProject = params.get('create') === 'project'
 
     const openSettings = () =>
         setParams((prev) => {
@@ -30,6 +32,12 @@ export default function AppLayout() {
     const closeSettings = () =>
         setParams((prev) => {
             prev.delete('settings')
+            return prev
+        }, {replace: true})
+
+    const closeCreateProject = () =>
+        setParams((prev) => {
+            prev.delete('create')
             return prev
         }, {replace: true})
 
@@ -88,9 +96,13 @@ export default function AppLayout() {
                 <LeftBarComponent currentOrganization={currentOrganization} openSettings={openSettings}/>
                 <div className={"w-full p-10 px-12"}>
                     <Outlet context={{currentOrganization}}/>
-                    <ModalLayout title={"Settings"} isOpen={showSettings} onClose={closeSettings}>
-                        <Settings />
-                    </ModalLayout>
+                    {showSettings && <ModalLayout title={"Settings"} isOpen={showSettings} onClose={closeSettings}>
+                        <Settings/>
+                    </ModalLayout>}
+                    {showCreateProject &&
+                        <ModalLayout isOpen={showCreateProject} onClose={closeCreateProject} title={"New project"} size={"min(100vw,30rem)"}>
+                            <ProjectCreate/>
+                        </ModalLayout>}
                 </div>
             </div>
         </div>

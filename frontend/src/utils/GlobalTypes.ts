@@ -82,6 +82,7 @@ export interface ModalLayoutProps {
     onClose: () => void;
     children: React.ReactNode;
     title: string
+    size?: string
 }
 
 export type status = "loading" | "error" | "anonymous" | "authenticated"
