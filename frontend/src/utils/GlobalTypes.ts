@@ -82,6 +82,7 @@ export interface ModalLayoutProps {
     onClose: () => void;
     children: React.ReactNode;
     title: string
+    description?: string
     size?: string
 }
 

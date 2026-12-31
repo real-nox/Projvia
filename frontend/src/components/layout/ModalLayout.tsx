@@ -2,13 +2,12 @@ import {X} from "lucide-react";
 import ReactDOM from 'react-dom';
 import type {ModalLayoutProps} from "../../utils/GlobalTypes.ts";
 
-export default function ModalLayout({isOpen, onClose, title, size = '66.7%', children}: ModalLayoutProps) {
+export default function ModalLayout({isOpen, onClose, title, children}: ModalLayoutProps) {
     if (!isOpen) return null;
 
     return ReactDOM.createPortal(
         <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-1000" onClick={onClose}>
-            <div className={`bg-surface rounded border border-muted h-2/3 flex flex-col overflow-hidden`}
-                 style={{width: size}}
+            <div className={`bg-surface rounded border border-muted w-2/3 h-2/3 flex flex-col overflow-hidden`}
                  onClick={e => e.stopPropagation()}>
                 <div className="shrink-0 h-12.5 border-b border-muted font-body text-text flex justify-between items-center px-5">
                     <p>{title}</p>
