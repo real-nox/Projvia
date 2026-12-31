@@ -9,4 +9,6 @@ import java.util.Optional;
 @Repository
 public interface OrganizationRepository extends JpaRepository<Organization,Integer> {
     Optional<Organization> findById(Long id);
+
+    Organization findBySlang(String slang);
 }

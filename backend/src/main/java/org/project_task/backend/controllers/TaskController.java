@@ -1,6 +1,7 @@
 package org.project_task.backend.controllers;
 
 import org.project_task.backend.dto.StatusDTO;
+import org.project_task.backend.dto.TaskOrgUser;
 import org.project_task.backend.services.TaskService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,5 +25,10 @@ public class TaskController {
     @PostMapping("/{id}")
     public ResponseEntity<?> getProjectTask(@PathVariable Long id, @AuthenticationPrincipal UserDetails user) {
         return taskService.getProjectTaskService(id, user);
+    }
+
+    @PostMapping("/tasks")
+    public ResponseEntity<?> getTasksByUser(@RequestBody TaskOrgUser taskOrgUser, @AuthenticationPrincipal UserDetails user) {
+        return taskService.getTaskByUser(taskOrgUser, user);
     }
 }
