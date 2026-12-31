@@ -8,12 +8,15 @@ import AuthLoader from "../loading/AuthLoaderComponent.tsx";
 import ModalLayout from "./ModalLayout.tsx";
 import Settings from "../../pages/Settings.tsx";
 import ProjectCreate from "../cards/ProjectCreate.tsx";
+import {useAuth} from "../../hooks/UseAuth.tsx";
+import {highAuthority} from "../../utils/GlobalFunctions.ts";
 
 export default function AppLayout() {
     const [params, setParams] = useSearchParams();
     const {slug} = useParams()
     const {pathname} = useLocation()
     const navigate = useNavigate()
+    const {user} = useAuth()
 
     const [organizationUser, setOrganizationUser] = useState<UserOrganizations[] | null>(null)
     const [loadingInfo, setLoadingInfo] = useState<boolean>(true)
@@ -21,7 +24,7 @@ export default function AppLayout() {
     const [attempt, setAttempt] = useState(0)
 
     const showSettings = params.get('settings') === 'me'
-    const showCreateProject = params.get('create') === 'project'
+    const showCreateProject = user && highAuthority(user.role) && params.get('create') === 'project'
 
     const openSettings = () =>
         setParams((prev) => {

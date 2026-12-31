@@ -7,6 +7,7 @@ import {PageLoader} from "../components/loading/ContentLoadersComponents.tsx";
 import {useAuth} from "../hooks/UseAuth.tsx";
 import {Plus} from "lucide-react";
 import {getOrgProjectsByUser} from "../api/projectApi.ts";
+import {highAuthority} from "../utils/GlobalFunctions.ts";
 
 export default function Projects() {
     const [params, setParams] = useSearchParams();
@@ -15,11 +16,14 @@ export default function Projects() {
     const [projects, setProjects] = useState<Projects[] | null>(null)
     const [loading, setLoading] = useState<boolean>(true)
 
-    const openCreateProject = () =>
-        setParams((prev) => {
-            prev.set('create', 'project')
-            return prev
-        })
+    const canCreate = highAuthority(currentOrganization.role)
+    const openCreateProject = () => {
+        if (canCreate)
+            setParams((prev) => {
+                prev.set('create', 'project')
+                return prev
+            })
+    }
 
     //fetch Projects
     useEffect(() => {
