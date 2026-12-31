@@ -12,4 +12,6 @@ import java.util.Optional;
 public interface OrganizationUserRepository extends JpaRepository<OrganizationUser, Integer> {
     List<OrganizationUser> findByUser(User user);
     Optional<OrganizationUser> findByUserIdAndOrganizationId(Long user_id, Long org_id);
+
+    List<OrganizationUser> findAllByOrganizationId(Long organization_id);
 }

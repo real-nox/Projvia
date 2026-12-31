@@ -1,6 +1,7 @@
 package org.project_task.backend.services;
 
 import org.project_task.backend.dto.OrgDashboardDTO;
+import org.project_task.backend.dto.OrgMembersDTO;
 import org.project_task.backend.dto.OrganizationResponseDTO;
 import org.project_task.backend.entities.Organization;
 import org.project_task.backend.entities.OrganizationUser;
@@ -14,6 +15,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -79,5 +81,27 @@ public class OrganizationService {
 
         System.out.println(organizationUserList);
         return ResponseEntity.ok(organizationUserList);
+    }
+
+    public ResponseEntity<?> getOrganizationMembersService(String slug, UserDetails details) {
+        User current_user = authService.getUser(details);
+
+        if (current_user == null) return  ResponseEntity.notFound().build();
+
+        Organization org = organizationRepository.findBySlang(slug);
+
+        if (org == null) return  ResponseEntity.notFound().build();
+
+        List<OrganizationUser> orgMembers = organizationUserRepository.findAllByOrganizationId(org.getId());
+
+        if (orgMembers == null) return  ResponseEntity.notFound().build();
+
+        List<OrgMembersDTO> orgMembersDTO = new ArrayList<>();
+
+        for (OrganizationUser oM: orgMembers) {
+            orgMembersDTO.add(new OrgMembersDTO(oM.getId(), oM.getUser().getUsername(), oM.getRole()));
+        }
+
+        return ResponseEntity.ok(orgMembersDTO);
     }
 }

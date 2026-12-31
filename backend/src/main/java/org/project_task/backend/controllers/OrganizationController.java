@@ -39,4 +39,9 @@ public class OrganizationController {
     public ResponseEntity<OrganizationResponseDTO> createOrganization(@RequestBody CreateOrganizationDTO requestBody, @AuthenticationPrincipal UserDetails details) {
         return organizationService.createOrganizationService(requestBody.name(), requestBody.slang(), details);
     }
+
+    @PostMapping("/{slug}/members")
+    public ResponseEntity<?> getOrganizationMembers(@PathVariable String slug, @AuthenticationPrincipal UserDetails details) {
+        return organizationService.getOrganizationMembersService(slug, details);
+    }
 }
