@@ -46,10 +46,6 @@ export default function Task() {
                     return;
                 }
 
-                if (user && user.id !== res.data.user_id) {
-                    setState("notfound");
-                    return;
-                }
                 setTask(res.data);
                 setState("ready");
             })
@@ -172,8 +168,8 @@ export default function Task() {
                                     <div className="flex items-center justify-between">
                                         <p className="font-body text-muted">Assignee</p>
                                         <span className={"flex items-center gap-2"}>
-                                            <IconOfName name={user.username} size={10}/>
-                                            <p className={"text-text"}>{user.username}</p>
+                                            <IconOfName name={task.username!} size={10}/>
+                                            <p className={"text-text"}>{task.username}</p>
                                         </span>
                                     </div>
 

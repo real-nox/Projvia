@@ -64,7 +64,16 @@ public class TaskService {
         Task task = taskRepository.findById(taskId).orElse(null);
 
         if (task == null) return ResponseEntity.notFound().build();
-        if (!task.getUser().equals(u)) {
+
+        Project project = projectRepository.findById(task.getProject().getId()).orElse(null);
+
+        if (project == null) return ResponseEntity.notFound().build();
+
+        OrganizationUser organizationUser = organizationUserRepository.findByUserIdAndOrganizationId(u.getId(), project.getOrganization().getId()).orElse(null);
+
+        if (organizationUser == null) return ResponseEntity.notFound().build();
+
+        if (!organizationUser.getRole().highAuthority() && !task.getUser().equals(u)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
@@ -72,6 +81,7 @@ public class TaskService {
                 task.getId(),
                 task.getTitle(),
                 task.getUser().getId(),
+                task.getUser().getUsername(),
                 task.getProject().getId(),
                 task.getCreatedAt(),
                 task.getUpdatedAt(),
