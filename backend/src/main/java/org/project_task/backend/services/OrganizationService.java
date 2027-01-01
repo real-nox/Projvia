@@ -111,6 +111,10 @@ public class OrganizationService {
     }
 
     public ResponseEntity<?> getOrganizationRequestMembersService(String slug, UserDetails details) {
+        User u = authService.getUser(details);
+
+        if (u == null) return ResponseEntity.notFound().build();
+
         Organization organization = organizationRepository.findBySlang(slug);
 
         if (organization == null) return ResponseEntity.notFound().build();
