@@ -2,12 +2,11 @@ import {Navigate, useNavigate, useOutletContext, useParams} from "react-router-d
 import type {Projects, UserOrganizations} from "../utils/GlobalTypes.ts";
 import {useEffect, useState} from "react";
 import LineComponent from "../components/layout/LineComponent.tsx";
-import ProjectCardComponent from "../components/cards/ProjectCardComponent.tsx";
-import {PageLoader} from "../components/loading/ContentLoadersComponents.tsx";
 import {useAuth} from "../hooks/UseAuth.tsx";
-import {Plus} from "lucide-react";
+import {Clock, Grid, Plus, Table} from "lucide-react";
 import {getOrgProjectsByUser} from "../api/projectApi.ts";
 import {highAuthority} from "../utils/GlobalFunctions.ts";
+import GridView from "../components/views/GridView.tsx";
 
 export default function ProjectsPage() {
     const {slug} = useParams()
@@ -17,6 +16,7 @@ export default function ProjectsPage() {
     const {currentOrganization} = useOutletContext<{ currentOrganization: UserOrganizations }>()
     const [projects, setProjects] = useState<Projects[] | null>(null)
     const [loading, setLoading] = useState<boolean>(true)
+    const [view, setView] = useState<'grid' | 'timeline' | 'table'>('grid')
 
     const canCreate = highAuthority(currentOrganization.role)
     const openCreateProject = () => {
@@ -41,6 +41,16 @@ export default function ProjectsPage() {
 
     if (!user) return <Navigate to={"/"} replace/>
 
+    const OnViewRender = ({loading, projects}: {loading: boolean, projects: Projects[]}) => {
+        switch (view) {
+            case 'grid':
+                return <GridView loading={loading} projects={projects} />
+            case "table":
+            case "timeline":
+                return <p>Coming soon</p>
+        }
+    }
+
     return (
         <>
             <div className="flex justify-between items-center">
@@ -62,15 +72,28 @@ export default function ProjectsPage() {
             </div>
             <div>
                 <LineComponent/>
-                <div
-                    className={"grid grid-cols-[repeat(auto-fit,minmax(max(30%,250px),1fr))] gap-5 mt-2 w-full"}>
+                <div className={"flex gap-5 align-middle py-2 text-text"}>
+                    <button
+                        className={"flex cursor-pointer"}
+                        onClick={() => setView('grid')}
+                    ><Grid/> Grid</button>
+                    <button
+                        className={"flex cursor-pointer"}
+                        onClick={() => setView('timeline')}
+                    ><Clock/> Timeline</button>
+                    <button
+                        className={"flex cursor-pointer"}
+                        onClick={() => setView('table')}
+                    ><Table/> Table</button>
+                </div>
+                <LineComponent/>
+                <div className="pt-2">
                     {
-                        loading ?
-                            <PageLoader/> :
-                            projects?.map((project) => <ProjectCardComponent key={project.project_id} p={project}/>)
+                        (!projects || projects.length === 0) ? (
+                            <div className={"flex justify-center text-text"}>No project</div>
+                        ) : <OnViewRender projects={projects} loading={loading}/>
                     }
                 </div>
-
                 {/*<table border={1} className={"table table-striped border-border"}>
                     <thead>
                     <tr>
