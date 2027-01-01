@@ -1,13 +1,11 @@
 import type {NewProject, UserOrganizations} from "../utils/GlobalTypes.ts";
-import axios from "axios";
-
-const projectsApi = axios.create({baseURL: "http://localhost:5000/api/organization/projects", withCredentials: true});
+import {api} from "./clientApi.ts";
 
 export const getOrgProjectsByUser = async (organizationUser: UserOrganizations) =>
-    await projectsApi.post("/", organizationUser)
+    await api.post("/organization/projects/", organizationUser)
 
 export const getProjectById = async (id: number) =>
-    await projectsApi.post(`/${id}`)
+    await api.post(`/organization/projects/${id}`)
 
 export const createProject = async (projectInfo: NewProject) =>
-    await projectsApi.post("/create", projectInfo);
+    await api.post("/organization/projects/create", projectInfo);

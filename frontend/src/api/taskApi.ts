@@ -1,12 +1,10 @@
-import axios from "axios";
-
-const tasksApi = axios.create({baseURL: "http://localhost:5000/api/project/task", withCredentials: true});
+import {api} from "./clientApi.ts";
 
 export const updateTaskStatus = async (id: number, status: string) =>
-    await tasksApi.patch(`/${id}`, {status})
+    await api.patch(`/project/task/${id}`, {status})
 
 export const getTaskById = async (id: number) =>
-    await tasksApi.post(`/${id}`);
+    await api.post(`/project/task/${id}`);
 
 export const getTaskByUser = async (id: number, organizationSlug: string) =>
-    await tasksApi.post(`/tasks`, { id, organizationSlug });
+    await api.post(`/project/task/tasks`, { id, organizationSlug });
