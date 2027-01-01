@@ -1,6 +1,7 @@
 package org.project_task.backend.services;
 
 import io.jsonwebtoken.Claims;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import org.project_task.backend.dto.AuthResponseDTO;
 import org.project_task.backend.dto.UserResponse;
@@ -10,10 +11,7 @@ import org.project_task.backend.entities.User;
 import org.project_task.backend.entities.enums.ROLES;
 import org.project_task.backend.repositories.OrganizationUserRepository;
 import org.project_task.backend.repositories.UserRepository;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -21,9 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class AuthService {
@@ -132,7 +128,6 @@ public class AuthService {
     }
 
     public ResponseEntity<?> createCookies(HttpServletResponse response, User user) {
-
         var accessToken = jwtService.generateAccessToken(user);
         var refreshToken = jwtService.generateRefreshToken(user);
 
@@ -161,6 +156,21 @@ public class AuthService {
                 .body(new AuthResponseDTO(true, accessToken, refreshToken));
     }
 
+    public Optional<String> getCookieValue(String cookieHeader, String  cookieName) {
+        if (cookieHeader == null || cookieHeader.isBlank()) {
+            return Optional.empty();
+        }
+
+        for (String pair: cookieHeader.split(";")) {
+            int eq = pair.indexOf('=');
+            if (eq > 0 && pair.substring(0, eq).trim().equals(cookieName)) {
+                return Optional.of(pair.substring(eq + 1).trim());
+            }
+        }
+
+        return  Optional.empty();
+    }
+
     public User getUser(@AuthenticationPrincipal UserDetails details) {
         long user_id = Long.parseLong(details.getUsername());
         return userRepository.findUsersById(user_id).orElse(null);
@@ -171,7 +181,6 @@ public class AuthService {
 
         String username = jwtService.extractUsername(refreshCookie);
 
-        System.out.println(username);
         User u = userRepository.findUsersById(Long.valueOf(username)).orElse(null);
 
         if (u == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

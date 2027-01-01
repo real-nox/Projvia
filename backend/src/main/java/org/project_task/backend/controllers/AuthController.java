@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.project_task.backend.dto.LoginDTO;
 import org.project_task.backend.dto.RegisterDTO;
 import org.project_task.backend.services.AuthService;
+import org.springframework.http.HttpRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
