@@ -1,8 +1,7 @@
-import {Navigate, useNavigate, useOutletContext, useParams} from "react-router-dom";
+import {useNavigate, useOutletContext, useParams} from "react-router-dom";
 import type {Projects, UserOrganizations} from "../utils/GlobalTypes.ts";
 import {useEffect, useState} from "react";
 import LineComponent from "../components/layout/LineComponent.tsx";
-import {useAuth} from "../hooks/UseAuth.tsx";
 import {Clock, Grid, Plus, Table} from "lucide-react";
 import {getOrgProjectsByUser} from "../api/projectApi.ts";
 import {highAuthority} from "../utils/GlobalFunctions.ts";
@@ -10,12 +9,17 @@ import GridView from "../components/views/GridView.tsx";
 
 export default function ProjectsPage() {
     const {slug} = useParams()
-    const {user} = useAuth();
     const navigate = useNavigate()
 
-    const {currentOrganization} = useOutletContext<{ currentOrganization: UserOrganizations }>()
-    const [projects, setProjects] = useState<Projects[] | null>(null)
-    const [loading, setLoading] = useState<boolean>(true)
+    const {currentOrganization, projectsVersion} = useOutletContext<{
+        currentOrganization: UserOrganizations,
+        projectsVersion: number
+    }>()
+    const [result, setResult] = useState<{
+        orgId: UserOrganizations["id_org"]
+        projects: Projects[]
+        failed: boolean
+    } | null>(null)
     const [view, setView] = useState<'grid' | 'timeline' | 'table'>('grid')
 
     const canCreate = highAuthority(currentOrganization.role)
@@ -27,29 +31,28 @@ export default function ProjectsPage() {
     //fetch ProjectsPage
     useEffect(() => {
         let active = false
+        const orgId = currentOrganization.id_org
 
         if (!active) {
             getOrgProjectsByUser(currentOrganization)
-                .then((res) => setProjects(res?.data || null))
-                .finally(() => setLoading(false));
+                .then((res) => {
+                    if (!active)
+                        setResult({orgId: orgId, projects: res?.data ?? [], failed: !res?.data})
+                })
+                .catch(() => {
+                    if (!active) {
+                        setResult({orgId, projects: [], failed: true})
+                    }
+                })
         }
 
         return () => {
             active = true;
         }
-    }, [currentOrganization]);
+    }, [currentOrganization, projectsVersion]);
 
-    if (!user) return <Navigate to={"/"} replace/>
-
-    const OnViewRender = ({loading, projects}: {loading: boolean, projects: Projects[]}) => {
-        switch (view) {
-            case 'grid':
-                return <GridView loading={loading} projects={projects} />
-            case "table":
-            case "timeline":
-                return <p>Coming soon</p>
-        }
-    }
+    const loading = result?.orgId !== currentOrganization.id_org
+    const projects = loading ? [] : result.projects
 
     return (
         <>
@@ -60,14 +63,13 @@ export default function ProjectsPage() {
                     <p className={"text-text text-[2.5rem] font-head"}>Projects</p>
                 </div>
                 <div>
-                    {
-                        (currentOrganization.role.toLowerCase() === "owner" || currentOrganization.role === "admin") &&
+                    {canCreate && (
                         <button
                             onClick={openCreateProject}
                             className="rounded border border-border text-on-primary flex items-center p-2 bg-primary">
                             <Plus/>New project
                         </button>
-                    }
+                    )}
                 </div>
             </div>
             <div>
@@ -76,48 +78,27 @@ export default function ProjectsPage() {
                     <button
                         className={"flex cursor-pointer"}
                         onClick={() => setView('grid')}
-                    ><Grid/> Grid</button>
+                    ><Grid/> Grid
+                    </button>
                     <button
                         className={"flex cursor-pointer"}
                         onClick={() => setView('timeline')}
-                    ><Clock/> Timeline</button>
+                    ><Clock/> Timeline
+                    </button>
                     <button
                         className={"flex cursor-pointer"}
                         onClick={() => setView('table')}
-                    ><Table/> Table</button>
+                    ><Table/> Table
+                    </button>
                 </div>
                 <LineComponent/>
-                <div className="pt-2">
-                    {
-                        (!projects || projects.length === 0) ? (
-                            <div className={"flex justify-center text-text"}>No project</div>
-                        ) : <OnViewRender projects={projects} loading={loading}/>
-                    }
+                <div className="pt-2 text-text">
+                    {view !== 'grid' ? <p>Coming soon</p>
+                        : !loading && result.failed ? <p role="alert">Could not load projects.</p>
+                            : !loading && projects.length === 0 ? <p className="text-center">No project</p>
+                                : <GridView loading={loading} projects={projects}/>}
                 </div>
-                {/*<table border={1} className={"table table-striped border-border"}>
-                    <thead>
-                    <tr>
-                        <th className={"text-text"}>PROJECT</th>
-                        <th className={"text-text"}>STATUS</th>
-                        <th className={"text-text"}>DUE DATE</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {
-                        projects?.map((item: Project) => (
-                            <tr
-                                draggable
-                                onDragStart={(e)=> e.dataTransfer.setData("id", item.id.toString())}
-                                key={item.id}>
-                                <td className={"text-text"}>{item.label}{item.description}</td>
-                                <td className={"text-text"}>{item.updatedAt}</td>
-                                <td className={"text-text"}>{item.dueTo}</td>
-                            </tr>
-                        ))
-                    }
-                    </tbody>
-                </table>
-           */} </div>
+            </div>
         </>
     )
 }
