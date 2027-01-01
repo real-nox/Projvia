@@ -44,4 +44,10 @@ public class OrganizationController {
     public ResponseEntity<?> getOrganizationMembers(@PathVariable String slug, @AuthenticationPrincipal UserDetails details) {
         return organizationService.getOrganizationMembersService(slug, details);
     }
+
+    //Join requests
+    @PostMapping("/{slug}/requests/members")
+    public ResponseEntity<?> getOrganizationRequestMembers(@PathVariable String slug, @AuthenticationPrincipal UserDetails details) {
+        return organizationService.getOrganizationRequestMembersService(slug, details);
+    }
 }

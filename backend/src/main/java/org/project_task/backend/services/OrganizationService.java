@@ -3,9 +3,12 @@ package org.project_task.backend.services;
 import org.project_task.backend.dto.OrgDashboardDTO;
 import org.project_task.backend.dto.OrgMembersDTO;
 import org.project_task.backend.dto.OrganizationResponseDTO;
+import org.project_task.backend.dto.TeamDTO;
+import org.project_task.backend.entities.JoinRequest;
 import org.project_task.backend.entities.Organization;
 import org.project_task.backend.entities.OrganizationUser;
 import org.project_task.backend.entities.User;
+import org.project_task.backend.entities.enums.REQUEST_STATUS;
 import org.project_task.backend.entities.enums.ROLES;
 import org.project_task.backend.repositories.OrganizationRepository;
 import org.project_task.backend.repositories.OrganizationUserRepository;
@@ -23,11 +26,13 @@ public class OrganizationService {
     private final OrganizationRepository organizationRepository;
     private final OrganizationUserRepository organizationUserRepository;
     private final AuthService authService;
+    private final JoinRequestService joinRequestService;
 
-    public OrganizationService(OrganizationRepository organizationRepository, OrganizationUserRepository organizationUserRepository, AuthService authService) {
+    public OrganizationService(OrganizationRepository organizationRepository, OrganizationUserRepository organizationUserRepository, AuthService authService, JoinRequestService joinRequestService) {
         this.organizationRepository = organizationRepository;
         this.organizationUserRepository = organizationUserRepository;
         this.authService = authService;
+        this.joinRequestService = joinRequestService;
     }
 
     public ResponseEntity<OrganizationResponseDTO> createOrganizationService(String orgName, String orgSlang, @AuthenticationPrincipal UserDetails details) {
@@ -59,7 +64,7 @@ public class OrganizationService {
 
         System.out.println(current_user);
         if (current_user == null) {
-            return  ResponseEntity.notFound().build();
+            return ResponseEntity.notFound().build();
         }
 
         List<OrgDashboardDTO> organizationUserList = organizationUserRepository.findByUser(current_user)
@@ -76,7 +81,7 @@ public class OrganizationService {
                 .toList();
 
         if (organizationUserList.isEmpty()) {
-            return  ResponseEntity.notFound().build();
+            return ResponseEntity.notFound().build();
         }
 
         System.out.println(organizationUserList);
@@ -86,22 +91,67 @@ public class OrganizationService {
     public ResponseEntity<?> getOrganizationMembersService(String slug, UserDetails details) {
         User current_user = authService.getUser(details);
 
-        if (current_user == null) return  ResponseEntity.notFound().build();
+        if (current_user == null) return ResponseEntity.notFound().build();
 
         Organization org = organizationRepository.findBySlang(slug);
 
-        if (org == null) return  ResponseEntity.notFound().build();
+        if (org == null) return ResponseEntity.notFound().build();
 
         List<OrganizationUser> orgMembers = organizationUserRepository.findAllByOrganizationId(org.getId());
 
-        if (orgMembers == null) return  ResponseEntity.notFound().build();
+        if (orgMembers == null) return ResponseEntity.notFound().build();
 
         List<OrgMembersDTO> orgMembersDTO = new ArrayList<>();
 
-        for (OrganizationUser oM: orgMembers) {
+        for (OrganizationUser oM : orgMembers) {
             orgMembersDTO.add(new OrgMembersDTO(oM.getUser().getId(), oM.getUser().getUsername(), oM.getRole()));
         }
 
         return ResponseEntity.ok(orgMembersDTO);
+    }
+
+    public ResponseEntity<?> getOrganizationRequestMembersService(String slug, UserDetails details) {
+        Organization organization = organizationRepository.findBySlang(slug);
+
+        if (organization == null) return ResponseEntity.notFound().build();
+
+        List<JoinRequest> joinRequestList = joinRequestService.getOrganizationJoinRequests(organization);
+
+        List<OrganizationUser> organizationUserList = organizationUserRepository.findAllByOrganizationId(organization.getId());
+
+        if (organizationUserList.isEmpty()) return ResponseEntity.notFound().build();
+
+        //List of team
+        List<TeamDTO> teamDTOList = new ArrayList<>();
+
+        for (JoinRequest oM : joinRequestList) {
+            if (!oM.getStatus().equals(REQUEST_STATUS.ACTIVE)) {
+                teamDTOList.add(
+                        new TeamDTO(
+                                oM.getUser().getId(),
+                                oM.getUser().getUsername(),
+                                oM.getUser().getEmail(),
+                                oM.getCreatedAt(),
+                                ROLES.EMPLOYEE,
+                                oM.getStatus()
+                                )
+                );
+            }
+        }
+
+        for (OrganizationUser oM : organizationUserList) {
+            teamDTOList.add(
+                    new TeamDTO(
+                            oM.getUser().getId(),
+                            oM.getUser().getUsername(),
+                            oM.getUser().getEmail(),
+                            oM.getCreatedAt(),
+                            oM.getRole(),
+                            REQUEST_STATUS.ACTIVE
+                    )
+            );
+        }
+
+        return ResponseEntity.ok(teamDTOList);
     }
 }
