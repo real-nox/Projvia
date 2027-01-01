@@ -90,7 +90,7 @@ export default function LeftBarComponent({currentOrganization, openSettings}: { 
                 RoleOption.filter((item) =>
                     item.roles.includes(role)
                 ).map((item) => (
-                    <LeftBarOptionComponent option={item}/>
+                    <LeftBarOptionComponent key={item.id} option={item}/>
                 ))
             }
             {
@@ -100,7 +100,7 @@ export default function LeftBarComponent({currentOrganization, openSettings}: { 
                     {
                         ManagementOption.filter((item) => item.roles.includes(role))
                             .map(item => (
-                                <LeftBarOptionComponent option={item}/>
+                                <LeftBarOptionComponent key={item.id} option={item}/>
                             ))
                     }
                 </>
