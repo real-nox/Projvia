@@ -39,7 +39,7 @@ public class OrganizationService {
         User current_user = authService.getUser(details);
 
         if (current_user == null) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
         Organization newOrg = new Organization();
@@ -64,7 +64,7 @@ public class OrganizationService {
 
         System.out.println(current_user);
         if (current_user == null) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
         List<OrgDashboardDTO> organizationUserList = organizationUserRepository.findByUser(current_user)
@@ -91,7 +91,7 @@ public class OrganizationService {
     public ResponseEntity<?> getOrganizationMembersService(String slug, UserDetails details) {
         User current_user = authService.getUser(details);
 
-        if (current_user == null) return ResponseEntity.notFound().build();
+        if (current_user == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
         Organization org = organizationRepository.findBySlang(slug);
 
@@ -113,7 +113,7 @@ public class OrganizationService {
     public ResponseEntity<?> getOrganizationRequestMembersService(String slug, UserDetails details) {
         User u = authService.getUser(details);
 
-        if (u == null) return ResponseEntity.notFound().build();
+        if (u == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
         Organization organization = organizationRepository.findBySlang(slug);
 

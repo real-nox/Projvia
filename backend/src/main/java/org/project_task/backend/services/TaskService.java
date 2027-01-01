@@ -41,7 +41,7 @@ public class TaskService {
     public ResponseEntity<?> updateTaskService(Long id, StatusDTO status, UserDetails user) {
         User u = authService.getUser(user);
 
-        if (u == null) return ResponseEntity.notFound().build();
+        if (u == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
         Task task = taskRepository.findById(id).orElse(null);
 
@@ -58,7 +58,7 @@ public class TaskService {
     public ResponseEntity<?> getProjectTaskService(Long taskId, UserDetails user) {
         User u = authService.getUser(user);
 
-        if (u == null) return ResponseEntity.notFound().build();
+        if (u == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
         //Membership
         Task task = taskRepository.findById(taskId).orElse(null);
@@ -96,7 +96,7 @@ public class TaskService {
     public ResponseEntity<?> getTaskByUser(TaskOrgUser taskOrgUser, UserDetails user) {
         User u = authService.getUser(user);
         System.out.println(u);
-        if (u == null) return ResponseEntity.notFound().build();
+        if (u == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
         Organization org = organizationRepository.findBySlang(taskOrgUser.organizationSlug());
         System.out.println(org);

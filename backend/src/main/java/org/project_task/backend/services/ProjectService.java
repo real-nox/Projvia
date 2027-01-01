@@ -35,6 +35,7 @@ public class ProjectService {
     public ResponseEntity<List<ProjectsDTO>> getProjectsService(CurrentOrganizationDTO organizationDTO, @AuthenticationPrincipal UserDetails details) {
         User user = authService.getUser(details);
 
+        if (user == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         //Existence in organization
         OrganizationUser orgMember = organizationUserRepository
                 .findByUserIdAndOrganizationId(organizationDTO.id_user(), organizationDTO.id_org())
@@ -66,6 +67,8 @@ public class ProjectService {
 
     public ResponseEntity<?> getProjectService(Long id, UserDetails details) throws ChangeSetPersister.NotFoundException {
         User user = authService.getUser(details);
+
+        if (user == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
         //Existence of project
         Project project = projectRepository.findById(id).orElseThrow(ChangeSetPersister.NotFoundException::new);

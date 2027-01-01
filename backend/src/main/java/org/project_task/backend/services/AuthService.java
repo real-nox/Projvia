@@ -1,7 +1,6 @@
 package org.project_task.backend.services;
 
 import io.jsonwebtoken.Claims;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import org.project_task.backend.dto.AuthResponseDTO;
 import org.project_task.backend.dto.UserResponse;
@@ -154,21 +153,6 @@ public class AuthService {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(new AuthResponseDTO(true, accessToken, refreshToken));
-    }
-
-    public Optional<String> getCookieValue(String cookieHeader, String  cookieName) {
-        if (cookieHeader == null || cookieHeader.isBlank()) {
-            return Optional.empty();
-        }
-
-        for (String pair: cookieHeader.split(";")) {
-            int eq = pair.indexOf('=');
-            if (eq > 0 && pair.substring(0, eq).trim().equals(cookieName)) {
-                return Optional.of(pair.substring(eq + 1).trim());
-            }
-        }
-
-        return  Optional.empty();
     }
 
     public User getUser(@AuthenticationPrincipal UserDetails details) {
