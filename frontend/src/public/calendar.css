@@ -1,6 +1,6 @@
 .sx-react-calendar-wrapper {
     width: 100%;
-    height: clamp(500px, 65vh, 800px);
+    height: clamp(450px, 60vh, 800px);
     border: 1px solid var(--text);
 }
 
