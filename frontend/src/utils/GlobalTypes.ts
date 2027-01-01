@@ -77,6 +77,8 @@ export interface StatusTasks {
     color: string
 }
 
+export type JoinStatus = "active" | "pending" | "declined"
+
 export interface ModalLayoutProps {
     isOpen: boolean;
     onClose: () => void;

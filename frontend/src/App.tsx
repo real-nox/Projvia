@@ -14,6 +14,7 @@ import {Tasks} from "./pages/Tasks.tsx";
 import Projects from "./pages/Projects.tsx";
 import Task from "./pages/Task.tsx";
 import {Calendar} from "./pages/Calendar.tsx";
+import Team from "./pages/Team.tsx";
 
 function App() {
     return (
@@ -41,7 +42,7 @@ function App() {
                         <Route path='projects' element={<Projects/>}/>
                         <Route path='tasks' element={<Tasks/>}/>
                         <Route path='notifications' element={<Dashboard/>}/>
-                        <Route path='team' element={<Dashboard/>}/>
+                        <Route path='team' element={<Team/>}/>
                         <Route path='organization' element={<Dashboard/>}/>
                         <Route path='organization/settings' element={<Dashboard/>}/>
 
