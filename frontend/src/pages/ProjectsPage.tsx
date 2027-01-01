@@ -1,4 +1,4 @@
-import {Navigate, useOutletContext, useSearchParams} from "react-router-dom";
+import {Navigate, useNavigate, useOutletContext, useParams} from "react-router-dom";
 import type {Projects, UserOrganizations} from "../utils/GlobalTypes.ts";
 import {useEffect, useState} from "react";
 import LineComponent from "../components/layout/LineComponent.tsx";
@@ -9,9 +9,11 @@ import {Plus} from "lucide-react";
 import {getOrgProjectsByUser} from "../api/projectApi.ts";
 import {highAuthority} from "../utils/GlobalFunctions.ts";
 
-export default function Projects() {
-    const [params, setParams] = useSearchParams();
+export default function ProjectsPage() {
+    const {slug} = useParams()
     const {user} = useAuth();
+    const navigate = useNavigate()
+
     const {currentOrganization} = useOutletContext<{ currentOrganization: UserOrganizations }>()
     const [projects, setProjects] = useState<Projects[] | null>(null)
     const [loading, setLoading] = useState<boolean>(true)
@@ -19,13 +21,10 @@ export default function Projects() {
     const canCreate = highAuthority(currentOrganization.role)
     const openCreateProject = () => {
         if (canCreate)
-            setParams((prev) => {
-                prev.set('create', 'project')
-                return prev
-            })
+            navigate(`/${slug}/projects?create=project`)
     }
 
-    //fetch Projects
+    //fetch ProjectsPage
     useEffect(() => {
         let active = false
 

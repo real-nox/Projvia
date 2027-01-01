@@ -1,13 +1,13 @@
 import {Navigate, Outlet, useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
 import LeftBarComponent from "./LeftBarComponent.tsx";
 import TopBarComponent from "./TopBarComponent.tsx";
-import {getOrg, getOrgMembers} from "../../api/organizationApi.ts";
+import {getOrg} from "../../api/organizationApi.ts";
 import {useCallback, useEffect, useState} from "react";
-import type {Member, UserOrganizations} from "../../utils/GlobalTypes.ts";
+import type {UserOrganizations} from "../../utils/GlobalTypes.ts";
 import AuthLoader from "../loading/AuthLoaderComponent.tsx";
 import ModalLayout from "./ModalLayout.tsx";
 import Settings from "../../pages/Settings.tsx";
-import ProjectCreate from "../cards/ProjectCreate.tsx";
+import ProjectCreateCardComponent from "../cards/ProjectCreateCardComponent.tsx";
 import {useAuth} from "../../hooks/UseAuth.tsx";
 import {highAuthority} from "../../utils/GlobalFunctions.ts";
 import CreationModalLayout from "./CreationModalLayout.tsx";
@@ -20,7 +20,6 @@ export default function AppLayout() {
     const {user} = useAuth()
 
     const [organizationUser, setOrganizationUser] = useState<UserOrganizations[] | null>(null)
-    const [organizationMembers, setOrganizationMembers] = useState<Member[] | null>(null)
     const [loadingInfo, setLoadingInfo] = useState<boolean>(true)
     const [error, setError] = useState<boolean>(false);
     const [attempt, setAttempt] = useState(0)
@@ -28,7 +27,12 @@ export default function AppLayout() {
     const [projectsVersion, setProjectsVersion] = useState(0)
 
     const showSettings = params.get('settings') === 'me'
-    const showCreateProject = user && highAuthority(user.role) && params.get('create') === 'project'
+    const isProjectsPage = pathname.replace(/\/$/, "") === `/${slug}/projects`
+
+    const showCreateProject =
+        isProjectsPage &&
+        !!user && highAuthority(user.role) &&
+        params.get('create') === 'project'
 
     const openSettings = () =>
         setParams((prev) => {
@@ -68,15 +72,6 @@ export default function AppLayout() {
         }
     }, [attempt])
 
-    useEffect(() => {
-        if (!slug) return
-        getOrgMembers(slug).then((res) => {
-            if (res.data) {
-                setOrganizationMembers(res.data)
-            }
-        })
-    }, [slug]);
-
     const retry = async () => {
         setError(false)
         setLoadingInfo(true)
@@ -115,10 +110,9 @@ export default function AppLayout() {
                     {showSettings && <ModalLayout title={"Settings"} isOpen={showSettings} onClose={closeSettings}>
                         <Settings/>
                     </ModalLayout>}
-                    {(showCreateProject && organizationMembers) &&
+                    {(showCreateProject) &&
                         <CreationModalLayout description={"Group related tasks in one place."} isOpen={showCreateProject} onClose={closeCreateProject} title={"New project"} size={"min(100vw,30rem)"}>
-                            <ProjectCreate
-                                users={organizationMembers}
+                            <ProjectCreateCardComponent
                                 currentOrganization={currentOrganization}
                                 onClose={closeCreateProject}
                                 onCreated={() => setProjectsVersion((v) => v + 1)}

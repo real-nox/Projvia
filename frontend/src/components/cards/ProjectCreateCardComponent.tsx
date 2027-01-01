@@ -1,9 +1,10 @@
-import {type FormEvent, useState} from "react";
-import type {Member, NewProject, UserOrganizations} from "../../utils/GlobalTypes.ts";
+import {type FormEvent, useEffect, useState} from "react";
+import type {Member, UserOrganizations} from "../../utils/GlobalTypes.ts";
 import {createProject} from "../../api/projectApi.ts";
+import {useParams} from "react-router-dom";
+import {getOrgMembers} from "../../api/organizationApi.ts";
 
 type Props = {
-    users: Member[];
     onClose: () => void;
     onCreated: () => void;
     currentOrganization: UserOrganizations;
@@ -11,7 +12,11 @@ type Props = {
 
 const field = "w-full rounded border border-border bg-surface p-2 font-body text-text";
 
-export default function ProjectCreate({users, onClose, onCreated, currentOrganization}: Props) {
+export default function ProjectCreateCardComponent({onClose, onCreated, currentOrganization}: Props) {
+    const {slug} = useParams();
+
+    const [organizationMembers, setOrganizationMembers] = useState<Member[] | null>(null)
+
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [dueTo, setDueTo] = useState("");
@@ -19,8 +24,27 @@ export default function ProjectCreate({users, onClose, onCreated, currentOrganiz
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
-    const selected = users.filter((u) => memberIds.includes(u.id));
-    const available = users.filter((u) => !memberIds.includes(u.id));
+    useEffect(() => {
+        if (!slug) return;
+        let ignore = false;
+
+        getOrgMembers(slug)
+            .then((res) => {
+                if (ignore) return;
+                if (res.data) setOrganizationMembers(res.data);
+                else setError("Could not load members.");
+            })
+            .catch(() => {
+                if (!ignore) setError("Could not load members.");
+            });
+
+        return () => { ignore = true; };
+    }, [slug]);
+
+    if (!organizationMembers) return
+
+    const selected = organizationMembers.filter((u) => memberIds.includes(u.id));
+    const available = organizationMembers.filter((u) => !memberIds.includes(u.id));
 
     async function handleSubmit(e: FormEvent) {
         e.preventDefault();

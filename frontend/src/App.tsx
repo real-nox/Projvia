@@ -11,7 +11,7 @@ import VerifyEmail from "./pages/VerifyEmail.tsx";
 import OrganizationCreated from "./components/organization/OrganizationCreated.tsx";
 import Project from "./pages/Project.tsx";
 import {Tasks} from "./pages/Tasks.tsx";
-import Projects from "./pages/Projects.tsx";
+import ProjectsPage from "./pages/ProjectsPage.tsx";
 import Task from "./pages/Task.tsx";
 import {Calendar} from "./pages/Calendar.tsx";
 import Team from "./pages/Team.tsx";
@@ -39,14 +39,14 @@ function App() {
                         <Route index element={<Navigate to="dashboard" replace />}/>
                         <Route path='dashboard' element={<Dashboard/>}/>
                         <Route path='timeline' element={<Calendar />} />
-                        <Route path='projects' element={<Projects/>}/>
+                        <Route path='projects' element={<ProjectsPage/>}/>
                         <Route path='tasks' element={<Tasks/>}/>
                         <Route path='notifications' element={<Dashboard/>}/>
                         <Route path='team' element={<Team/>}/>
                         <Route path='organization' element={<Dashboard/>}/>
                         <Route path='organization/settings' element={<Dashboard/>}/>
 
-                        { /* Projects */}
+                        { /* ProjectsPage */}
                         <Route path='projects/:id' element={<Project />} />
                         { /* Tasks */}
                         <Route path='projects/:projectId/tasks/:taskId' element={<Task />} />
