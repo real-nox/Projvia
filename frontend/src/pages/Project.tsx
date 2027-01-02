@@ -3,7 +3,14 @@ import {Navigate, useLocation, useNavigate, useOutletContext, useParams} from "r
 import axios from "axios";
 import {useAuth} from "../hooks/UseAuth.tsx";
 import {getProjectById} from "../api/projectApi.ts";
-import type {columnsTasks, PageState, Project as ProjectData, Task, UserOrganizations} from "../utils/GlobalTypes.ts";
+import type {
+    columnsTasks,
+    PageState,
+    Project as ProjectData,
+    Task,
+    taskStatus,
+    UserOrganizations
+} from "../utils/GlobalTypes.ts";
 import LineComponent from "../components/layout/LineComponent.tsx";
 import {CardSkeleton, HeaderSkeleton} from "../components/loading/ContentLoadersComponents.tsx";
 import {updateTaskStatus} from "../api/taskApi.ts";
@@ -17,7 +24,12 @@ const COLUMNS: columnsTasks[] = [
 
 
 export default function Project() {
-    const {id, slug} = useParams<{ id: string, slug: string }>();
+    const {id} = useParams<{ id: string }>();
+    return <ProjectBoard key={id}/>;
+}
+
+function ProjectBoard() {
+    const {id} = useParams<{ id: string, slug: string }>();
     const location = useLocation()
     const navigate = useNavigate()
     const projectId = Number(id);
@@ -25,7 +37,9 @@ export default function Project() {
     const {currentOrganization} = useOutletContext<{ currentOrganization: UserOrganizations }>();
 
     const [project, setProject] = useState<ProjectData | null>(null);
-    const [state, setState] = useState<PageState>("loading");
+    const [state, setState] = useState<PageState>(
+        Number.isFinite(projectId) ? "loading" : "notfound"
+    );
     const [attempt, setAttempt] = useState(0);
 
     const [draggingId, setDraggingId] = useState<number | null>(null);
@@ -33,14 +47,9 @@ export default function Project() {
     const [moveError, setMoveError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!Number.isFinite(projectId)) {
-            setState("notfound");
-            return;
-        }
+        if (!Number.isFinite(projectId)) return;
 
         let ignore = false;
-        setProject(null);
-        setState("loading");
 
         getProjectById(projectId)
             .then((res) => {
@@ -74,18 +83,23 @@ export default function Project() {
     }, [project]);
 
     const moveTask = useCallback(
-        async (taskId: number, status: string) => {
+        async (taskId: number, status: taskStatus) => {
             const task = project?.tasks?.find((t) => t.id === taskId);
             if (!task || task.status.toLowerCase() === status) return;
 
             const previous = task.status;
-            const setStatus = (value: string) =>
-                setProject((prev) =>
-                    prev ? {
+            const setStatus = (value: taskStatus) =>
+                setProject((prev) => {
+                    if (!prev) return null
+                    return {
                         ...prev,
-                        tasks: prev.tasks?.map((t) => (t.id === taskId ? {...t, status: value} : t))
-                    } : prev
-                );
+                        tasks: prev.tasks ? prev.tasks.map((t) =>
+                            (t.id === taskId ? {
+                                ...t, status: value
+                            } : t)
+                        ) : null
+                    }
+                })
 
             setMoveError(null);
             setStatus(status);
@@ -133,7 +147,7 @@ export default function Project() {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOverColumn(null);
     };
 
-    const handleDrop = (e: DragEvent<HTMLElement>, column: string) => {
+    const handleDrop = (e: DragEvent<HTMLElement>, column: taskStatus) => {
         e.preventDefault();
         const taskId = Number(e.dataTransfer.getData("text/plain"));
         setDragOverColumn(null);
@@ -180,7 +194,10 @@ export default function Project() {
                                         <span className="font-mono text-[11px] text-text">
 
                      <span className={"hover:underline cursor-pointer"}
-                           onClick={() => navigate(`/${slug}/projects/`, {replace: true})}>
+                           onClick={() => {
+                               setState("loading");
+                               setAttempt((a) => a + 1);
+                           }}>
                               PROJECTS
                         </span>
                     <span className="font-mono text-[11px] text-text"> / {code("PR", project.project_id)}</span>
