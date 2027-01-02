@@ -86,9 +86,19 @@ export interface ModalLayoutProps {
     title: string
     description?: string
     size?: string
+    height?: string
 }
 
 export type Member = { id: number; username: string, role: Role };
+
+export interface Members {
+    id: number
+    username: string
+    role: Role
+    email: string
+    status: JoinStatus
+    joined_at: string
+}
 
 export type NewProject = {
     title: string;

@@ -1,6 +1,6 @@
 import {Check, Plus, X} from "lucide-react";
-import {useOutletContext, useParams} from "react-router-dom";
-import type {JoinStatus, Role, UserOrganizations} from "../utils/GlobalTypes.ts";
+import {useNavigate, useOutletContext, useParams} from "react-router-dom";
+import type {Members, Role, UserOrganizations} from "../utils/GlobalTypes.ts";
 import LineComponent from "../components/layout/LineComponent.tsx";
 import {useEffect, useState} from "react";
 import {
@@ -9,17 +9,8 @@ import {
     getOrganizationRequestMembers, removeOrganizationMember, updateOrganizationMemberRole
 } from "../api/organizationApi.ts";
 import IconOfName from "../components/layout/IconOfName.tsx";
-import {formatDate} from "../utils/GlobalFunctions.ts";
+import {formatDate, highAuthority} from "../utils/GlobalFunctions.ts";
 import {useAuth} from "../hooks/UseAuth.tsx";
-
-interface Members {
-    id: number
-    username: string
-    role: Role
-    email: string
-    status: JoinStatus
-    joined_at: string
-}
 
 const thStyle = "px-4 py-2.5 text-start text-[11px] font-mono font-medium tracking-wider text-muted"
 const tdStyle = "px-4 py-3 text-sm text-text"
@@ -27,9 +18,10 @@ const tdStyle = "px-4 py-3 text-sm text-text"
 const ASSIGNABLE_ROLES: Role[] = ["admin", "manager", "employee"]
 
 export default function Team() {
+    const navigate = useNavigate()
     const {user} = useAuth()
     const {slug} = useParams<{ slug: string }>()
-    const {currentOrganization} = useOutletContext<{ currentOrganization: UserOrganizations }>()
+    const {currentOrganization, membersVersion} = useOutletContext<{ currentOrganization: UserOrganizations, membersVersion: number }>()
     const [members, setMembers] = useState<Members[] | null>(null)
 
     const [version, setVersion] = useState(0)
@@ -49,7 +41,7 @@ export default function Team() {
         return () => {
             cancelled = true
         };
-    }, [slug, version]);
+    }, [slug, version, membersVersion]);
 
     const acceptRequest = (member_id: number) => {
         if (!slug) return
@@ -118,6 +110,12 @@ export default function Team() {
     const isOwner = currentOrganization.role.toLowerCase() === "owner"
     const roleOptions = ASSIGNABLE_ROLES.filter(r => isOwner || r !== "admin")
 
+    const canCreate = highAuthority(currentOrganization.role)
+    const openAddMember = () => {
+        if (canCreate)
+            navigate(`/${slug}/team?add=member`)
+    }
+
     return (
         <>
             <div className="flex justify-between items-center">
@@ -129,7 +127,8 @@ export default function Team() {
                 </div>
                 <div>
                     <button
-                        className="rounded border border-border text-on-primary flex items-center p-2 bg-primary">
+                        className="rounded border border-border text-on-primary flex items-center p-2 bg-primary"
+                        onClick={openAddMember}>
                         <Plus/>Invite Member
                     </button>
                 </div>

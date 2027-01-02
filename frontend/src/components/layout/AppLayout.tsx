@@ -11,6 +11,7 @@ import ProjectCreateCardComponent from "../cards/ProjectCreateCardComponent.tsx"
 import {useAuth} from "../../hooks/UseAuth.tsx";
 import {highAuthority} from "../../utils/GlobalFunctions.ts";
 import CreationModalLayout from "./CreationModalLayout.tsx";
+import AddMemberCardComponent from "../cards/AddMemberCardComponent.tsx";
 
 export default function AppLayout() {
     const [params, setParams] = useSearchParams();
@@ -25,14 +26,21 @@ export default function AppLayout() {
     const [attempt, setAttempt] = useState(0)
 
     const [projectsVersion, setProjectsVersion] = useState(0)
+    const [membersVersion, setMembersVersion] = useState(0)
 
     const showSettings = params.get('settings') === 'me'
     const isProjectsPage = pathname.replace(/\/$/, "") === `/${slug}/projects`
+    const isTeamPage = pathname.replace(/\/$/, "") === `/${slug}/team`
 
     const showCreateProject =
         isProjectsPage &&
         !!user && highAuthority(user.role) &&
         params.get('create') === 'project'
+
+    const showAddMember =
+        isTeamPage &&
+        !!user && highAuthority(user.role) &&
+        params.get('add') === 'member'
 
     const openSettings = () =>
         setParams((prev) => {
@@ -49,6 +57,12 @@ export default function AppLayout() {
     const closeCreateProject = () =>
         setParams((prev) => {
             prev.delete('create')
+            return prev
+        }, {replace: true})
+
+    const closeAddMember = () =>
+        setParams((prev) => {
+            prev.delete('add')
             return prev
         }, {replace: true})
 
@@ -106,7 +120,7 @@ export default function AppLayout() {
             <div className={"h-[92vh] w-screen flex"}>
                 <LeftBarComponent currentOrganization={currentOrganization} openSettings={openSettings}/>
                 <div className={"w-full p-10 px-12"}>
-                    <Outlet context={{currentOrganization, projectsVersion}}/>
+                    <Outlet context={{currentOrganization, projectsVersion, membersVersion}}/>
                     {showSettings && <ModalLayout title={"Settings"} isOpen={showSettings} onClose={closeSettings}>
                         <Settings/>
                     </ModalLayout>}
@@ -116,6 +130,14 @@ export default function AppLayout() {
                                 currentOrganization={currentOrganization}
                                 onClose={closeCreateProject}
                                 onCreated={() => setProjectsVersion((v) => v + 1)}
+                            />
+                        </CreationModalLayout>}
+                    {(showAddMember) &&
+                        <CreationModalLayout description={`Send an email invitation to ${slug}.`} isOpen={showAddMember} onClose={closeAddMember} title={"Add Member"} size={"min(100vw,30rem)"} height={"min(53vh,23rem)"}>
+                            <AddMemberCardComponent
+                                currentOrganization={currentOrganization}
+                                onClose={closeAddMember}
+                                onCreated={() => setMembersVersion((v) => v + 1)}
                             />
                         </CreationModalLayout>}
                 </div>
