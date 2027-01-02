@@ -8,7 +8,6 @@ import AuthLoader from "../loading/AuthLoaderComponent.tsx";
 import ModalLayout from "./ModalLayout.tsx";
 import Settings from "../../pages/Settings.tsx";
 import ProjectCreateCardComponent from "../cards/ProjectCreateCardComponent.tsx";
-import {useAuth} from "../../hooks/UseAuth.tsx";
 import {highAuthority} from "../../utils/GlobalFunctions.ts";
 import CreationModalLayout from "./CreationModalLayout.tsx";
 import AddMemberCardComponent from "../cards/AddMemberCardComponent.tsx";
@@ -18,7 +17,6 @@ export default function AppLayout() {
     const {slug} = useParams()
     const {pathname} = useLocation()
     const navigate = useNavigate()
-    const {user} = useAuth()
 
     const [organizationUser, setOrganizationUser] = useState<UserOrganizations[] | null>(null)
     const [loadingInfo, setLoadingInfo] = useState<boolean>(true)
@@ -31,16 +29,6 @@ export default function AppLayout() {
     const showSettings = params.get('settings') === 'me'
     const isProjectsPage = pathname.replace(/\/$/, "") === `/${slug}/projects`
     const isTeamPage = pathname.replace(/\/$/, "") === `/${slug}/team`
-
-    const showCreateProject =
-        isProjectsPage &&
-        !!user && highAuthority(user.role) &&
-        params.get('create') === 'project'
-
-    const showAddMember =
-        isTeamPage &&
-        !!user && highAuthority(user.role) &&
-        params.get('add') === 'member'
 
     const openSettings = () =>
         setParams((prev) => {
@@ -94,6 +82,16 @@ export default function AppLayout() {
 
     //Current org
     const currentOrganization = organizationUser?.find((org) => org.slang === slug)
+
+    const showCreateProject =
+        isProjectsPage &&
+        !!currentOrganization && highAuthority(currentOrganization.role) &&
+        params.get('create') === 'project'
+
+    const showAddMember =
+        isTeamPage &&
+        !!currentOrganization && highAuthority(currentOrganization.role) &&
+        params.get('add') === 'member'
 
     const selectOrganization = useCallback((org: UserOrganizations) => {
         const section = pathname.split("/").slice(2).join("/") || "dashboard"
