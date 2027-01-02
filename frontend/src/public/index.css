@@ -57,3 +57,28 @@
     --warning: #E3B341;
     --danger: #F0836B;
 }
+
+/* Lumon office SERVERANCE */
+[data-theme="office"] {
+    --bg: #06121F;
+    --surface: #0A1B2D;
+    --surface-2: #10273F;
+    --border: #1F425F;
+    --text: #D6F1FF;
+    --muted: #7FA6BF;
+    --primary: #A9E4FF;
+    --on-primary: #06121F;
+    --accent: #4FC3F7;
+    --accent-ink: #6FD0FA;
+    --on-accent: #06121F;
+    --focus: #A9E4FF;
+    --success: #74D3AE;
+    --info: #78B7F0;
+    --warning: #E8C468;
+    --danger: #FF8078;
+    --radius: 0px;
+    --bw: 1px;
+    --font-head: "IBM Plex Mono", monospace;
+    --font-body: "IBM Plex Sans", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", monospace;
+}

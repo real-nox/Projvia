@@ -125,7 +125,7 @@ export interface listBarSettingsOptions {
 }
 
 export type SettingsOptions = 'account' | 'appearance'
-export type Themes = "light" | "dark" | "forest"
+export type Themes = "light" | "dark" | "forest" | "office"
 
 export interface ThemeContextType {
     theme: Themes;

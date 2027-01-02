@@ -1,6 +1,6 @@
 import {useTheme} from "../hooks/UseTheme.tsx";
 import type {SettingsOptions, Themes} from "../utils/GlobalTypes.ts";
-import {Moon, Shrub, Sun} from "lucide-react";
+import {LampDesk, Moon, Shrub, Sun} from "lucide-react";
 import React, {useState} from "react";
 import LeftBarSettingsComponent from "../components/layout/LeftBarSettingsComponent.tsx";
 import {useAuth} from "../hooks/UseAuth.tsx";
@@ -22,6 +22,10 @@ export default function Settings() {
         {
             label: 'forest',
             icon: <Shrub/>
+        },
+        {
+            label: 'office',
+            icon: <LampDesk strokeWidth={1} />
         }
     ]
 
@@ -42,6 +46,7 @@ export default function Settings() {
                                     >
                                         {t.icon}
                                         <p
+                                            className={"text-text"}
                                             key={t.label}
                                             onClick={() => toggleTheme(t.label)}>
 

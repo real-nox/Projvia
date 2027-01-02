@@ -5,7 +5,7 @@ import {ThemeContext} from "../hooks/UseTheme.tsx";
 export function ThemeProvider({ children }: { children: ReactNode }) {
     const [theme, setTheme] = useState<Themes>(() => {
         const saved = localStorage.getItem("theme") as Themes | null;
-        if (saved === "light" || saved === "dark" || saved === "forest")
+        if (saved === "light" || saved === "dark" || saved === "forest" || saved === "office")
             return saved;
         return window.matchMedia("(prefers-color-scheme: dark)").matches
             ? "dark" : "light"
@@ -19,9 +19,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         } else if (theme === "light") {
             root.removeAttribute("data-theme")
             root.classList.remove("dark")
-        } else {
+        } else if (theme === "forest") {
             root.classList.remove("dark")
             root.classList.add("forest")
+        } else {
+            root.classList.remove("dark")
+            root.classList.add("office")
         }
         localStorage.setItem("theme", theme)
     }, [theme]);
