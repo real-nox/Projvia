@@ -42,4 +42,13 @@ public class OrganizationController {
     public ResponseEntity<?> sendOrganizationJoinRequest(@PathVariable String slug, @AuthenticationPrincipal UserDetails details) {
         return organizationService.sendOrganizationJoinRequestService(slug, details);
     }
+
+    @PostMapping("/{slug}/requests/{user_id}/accept")
+    public ResponseEntity<Void> acceptOrganizationJoinRequest(
+            @PathVariable String slug,
+            @PathVariable Long user_id,
+            @AuthenticationPrincipal UserDetails details) {
+
+        return organizationService.acceptJoinRequest(slug, user_id, details);
+    }
 }

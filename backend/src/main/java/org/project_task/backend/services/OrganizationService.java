@@ -4,15 +4,13 @@ import org.project_task.backend.dto.OrgDashboardDTO;
 import org.project_task.backend.dto.OrgMembersDTO;
 import org.project_task.backend.dto.OrganizationResponseDTO;
 import org.project_task.backend.dto.TeamDTO;
-import org.project_task.backend.entities.JoinRequest;
-import org.project_task.backend.entities.Organization;
-import org.project_task.backend.entities.OrganizationUser;
-import org.project_task.backend.entities.User;
+import org.project_task.backend.entities.*;
 import org.project_task.backend.entities.enums.REQUEST_STATUS;
 import org.project_task.backend.entities.enums.ROLES;
 import org.project_task.backend.repositories.JoinRequestRepository;
 import org.project_task.backend.repositories.OrganizationRepository;
 import org.project_task.backend.repositories.OrganizationUserRepository;
+import org.project_task.backend.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -29,13 +27,15 @@ public class OrganizationService {
     private final AuthService authService;
     private final JoinRequestService joinRequestService;
     private final JoinRequestRepository joinRequestRepository;
+    private final UserRepository userRepository;
 
-    public OrganizationService(OrganizationRepository organizationRepository, OrganizationUserRepository organizationUserRepository, AuthService authService, JoinRequestService joinRequestService, JoinRequestRepository joinRequestRepository) {
+    public OrganizationService(OrganizationRepository organizationRepository, OrganizationUserRepository organizationUserRepository, AuthService authService, JoinRequestService joinRequestService, JoinRequestRepository joinRequestRepository, UserRepository userRepository) {
         this.organizationRepository = organizationRepository;
         this.organizationUserRepository = organizationUserRepository;
         this.authService = authService;
         this.joinRequestService = joinRequestService;
         this.joinRequestRepository = joinRequestRepository;
+        this.userRepository = userRepository;
     }
 
     public ResponseEntity<OrganizationResponseDTO> createOrganizationService(String orgName, String orgSlang, @AuthenticationPrincipal UserDetails details) {
@@ -182,5 +182,32 @@ public class OrganizationService {
         joinRequestRepository.save(joinRequest);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(new OrganizationResponseDTO("true", ""));
+    }
+
+    public ResponseEntity<Void> acceptJoinRequest(String slug, Long member_id, UserDetails details) {
+        User currentUser = authService.getUser(details);
+        if (currentUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        User user = userRepository.findUsersById(member_id).orElse(null);
+        if (user == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+        Organization organization = organizationRepository.findBySlang(slug);
+        if (organization == null) return ResponseEntity.notFound().build();
+
+        OrganizationUser organizationUser = new OrganizationUser();
+        organizationUser.setUser(user);
+        organizationUser.setOrganization(organization);
+        organizationUser.setRole(ROLES.EMPLOYEE);
+        organizationUserRepository.save(organizationUser);
+
+        JoinRequestId joinRequestId = new JoinRequestId(organization.getId(), user.getId());
+        JoinRequest request = joinRequestRepository.findById(joinRequestId).orElse(null);
+
+        if (request == null) return ResponseEntity.notFound().build();
+
+        request.setStatus(REQUEST_STATUS.ACTIVE);
+        joinRequestRepository.save(request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(null);
     }
 }

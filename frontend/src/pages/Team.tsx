@@ -3,7 +3,7 @@ import {useOutletContext, useParams} from "react-router-dom";
 import type {JoinStatus, Role, UserOrganizations} from "../utils/GlobalTypes.ts";
 import LineComponent from "../components/layout/LineComponent.tsx";
 import {useEffect, useState} from "react";
-import {getOrganizationRequestMembers} from "../api/organizationApi.ts";
+import {acceptJoinRequestOrganization, getOrganizationRequestMembers} from "../api/organizationApi.ts";
 import IconOfName from "../components/layout/IconOfName.tsx";
 import {formatDate} from "../utils/GlobalFunctions.ts";
 import {useAuth} from "../hooks/UseAuth.tsx";
@@ -25,6 +25,9 @@ export default function Team() {
     const {currentOrganization} = useOutletContext<{ currentOrganization: UserOrganizations }>()
     const [members, setMembers] = useState<Members[] | null>(null)
 
+    const [version, setVersion] = useState(0)
+    const [actionError, setActionError] = useState("")
+
     useEffect(() => {
         let cancelled = false
 
@@ -39,9 +42,22 @@ export default function Team() {
         return () => {
             cancelled = true
         };
-    }, [slug]);
+    }, [slug, version]);
 
-    const getMemberAccess  = (member: Members): "You" | "Removable" | "Protected" => {
+    const acceptRequest = (member_id: number) => {
+        if (!slug) return
+        setActionError("")
+        acceptJoinRequestOrganization(slug, member_id)
+            .then((res) => {
+                if (res.status === 200 || res.status === 300) {
+                    setVersion((prevState) => prevState + 1)
+                }
+            }).catch(() => {
+            setActionError("Could not accept the request.")
+        })
+    }
+
+    const getMemberAccess = (member: Members): "You" | "Removable" | "Protected" => {
         if (user?.id === member?.id) return "You"
 
         const myRole = currentOrganization.role.toLowerCase()
@@ -106,7 +122,10 @@ export default function Team() {
                                         <p className={tdStyle}>{member.status}</p>
                                         <p className={tdStyle}>{formatDate(member.joined_at)}</p>
                                         <p className={tdStyle}>{user && getMemberAccess(member) === "Removable" ? (
-                                            <button>Remove</button>
+                                            <button type="button"
+                                                    className="cursor-pointer flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-3 text-on-primary py-1 bg-danger">
+                                                <X size={16}/> Remove
+                                            </button>
                                         ) : "-"}</p>
                                     </div>
                                 )
@@ -115,6 +134,8 @@ export default function Team() {
                     </div>
                 </div>
             </div>
+
+            {actionError && <p role="alert" className="text-red-500">{actionError}</p>}
 
             <div className={"py-3"}>
                 <div className="min-w-187.5">
@@ -137,12 +158,14 @@ export default function Team() {
                                         <p className={tdStyle}>
                                             <div className="flex text-text gap-5">
                                                 <div className="flex flex-wrap gap-2">
-                                                    <button type="button"
-                                                            className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-3 py-1 bg-success text-on-primary">
+                                                    <button
+                                                        onClick={() => acceptRequest(member.id)}
+                                                        type="button"
+                                                        className="cursor-pointer flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-3 py-1 bg-success text-on-primary">
                                                         <Check size={16}/> Accept
                                                     </button>
                                                     <button type="button"
-                                                            className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-3 py-1 bg-border text-text">
+                                                            className="cursor-pointer flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-3 py-1 bg-border text-text">
                                                         <X size={16}/> Decline
                                                     </button>
                                                 </div>
