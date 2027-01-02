@@ -1,5 +1,6 @@
 package org.project_task.backend.controllers;
 
+import org.project_task.backend.dto.AddMemberDTO;
 import org.project_task.backend.dto.CreateOrganizationDTO;
 import org.project_task.backend.dto.OrganizationResponseDTO;
 import org.project_task.backend.dto.UpdateOrgMemberRoleDTO;
@@ -43,6 +44,12 @@ public class OrganizationController {
     @PostMapping("/{slug}/requests/join")
     public ResponseEntity<?> sendOrganizationJoinRequest(@PathVariable String slug, @AuthenticationPrincipal UserDetails details) {
         return organizationService.sendOrganizationJoinRequestService(slug, details);
+    }
+
+    @PostMapping("/{slug}/members/add")
+    public ResponseEntity<?> addOrganizationMember(@PathVariable String slug, @RequestBody AddMemberDTO memberDTO, @AuthenticationPrincipal UserDetails details) {
+        ROLES roleEnum = ROLES.valueOf(memberDTO.role());
+        return organizationService.addOrganizationMemberService(slug, memberDTO.email(), roleEnum, details);
     }
 
     @PostMapping("/{slug}/requests/{user_id}/accept")

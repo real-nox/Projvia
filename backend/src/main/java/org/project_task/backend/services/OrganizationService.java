@@ -1,9 +1,6 @@
 package org.project_task.backend.services;
 
-import org.project_task.backend.dto.OrgDashboardDTO;
-import org.project_task.backend.dto.OrgMembersDTO;
-import org.project_task.backend.dto.OrganizationResponseDTO;
-import org.project_task.backend.dto.TeamDTO;
+import org.project_task.backend.dto.*;
 import org.project_task.backend.entities.*;
 import org.project_task.backend.entities.enums.REQUEST_STATUS;
 import org.project_task.backend.entities.enums.ROLES;
@@ -264,6 +261,31 @@ public class OrganizationService {
         if (organizationUser == null) return ResponseEntity.notFound().build();
 
         organizationUser.setRole(role);
+        organizationUserRepository.save(organizationUser);
+
+        return ResponseEntity.status(HttpStatus.OK).body(null);
+    }
+
+    public ResponseEntity<?> addOrganizationMemberService(String slug, String memberEmail, ROLES role, UserDetails details) {
+        User u = authService.getUser(details);
+
+        if (u == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        User member = userRepository.findUsersByEmail(memberEmail).orElse(null);
+
+        if (member == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+        Organization organization = organizationRepository.findBySlang(slug);
+        if (organization == null) return ResponseEntity.notFound().build();
+
+        OrganizationUser organizationUser = organizationUserRepository.findByUserIdAndOrganizationId(member.getId(), organization.getId()).orElse(null);
+
+        if (organizationUser != null) return ResponseEntity.status(HttpStatus.CONFLICT).build();
+
+        organizationUser = new OrganizationUser();
+        organizationUser.setOrganization(organization);
+        organizationUser.setRole(role);
+        organizationUser.setUser(member);
         organizationUserRepository.save(organizationUser);
 
         return ResponseEntity.status(HttpStatus.OK).body(null);

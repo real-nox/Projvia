@@ -29,5 +29,8 @@ export const declineJoinRequestOrganization = async (slug: string, user_id: numb
 export const removeOrganizationMember = async (slug: string, user_id: number) =>
     await api.post(`/organization/${slug}/members/${user_id}/remove`);
 
+export const addOrganizationMember = async (slug: string, email: string, role: string) =>
+    await api.post(`/organization/${slug}/members/add`, {email, role});
+
 export const updateOrganizationMemberRole = async (slug: string, user_id: number, role: Role) =>
     await api.patch(`/organization/${slug}/members/${user_id}/role`, {role: role.toUpperCase()});

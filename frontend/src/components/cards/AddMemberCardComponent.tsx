@@ -1,6 +1,8 @@
 import {type FormEvent, useState} from "react";
 import type {Role, UserOrganizations} from "../../utils/GlobalTypes.ts";
 import LineComponent from "../layout/LineComponent.tsx";
+import {addOrganizationMember} from "../../api/organizationApi.ts";
+import {useParams} from "react-router-dom";
 
 type Props = {
     onClose: () => void;
@@ -13,8 +15,9 @@ const field = "w-full rounded border border-border bg-surface p-2 font-body text
 const ASSIGNABLE_ROLES: Role[] = ["admin", "manager", "employee"]
 
 export default function AddMemberCardComponent({onClose, onCreated, currentOrganization}: Props) {
+    const {slug} = useParams()
     const [email, setEmail] = useState("");
-    const [role, setRole] = useState("");
+    const [role, setRole] = useState<Role>("employee");
     const [saving, setSaving] = useState<boolean>()
     const [error, setError] = useState<string>()
 
@@ -27,13 +30,7 @@ export default function AddMemberCardComponent({onClose, onCreated, currentOrgan
 
         setSaving(true);
         setError("");
-        /*await createProject({
-            title: title.trim(),
-            description: description.trim(),
-            dueTo: dueTo ? new Date(`${dueTo}T23:59:59`).toISOString() : null,
-            memberIds,
-            orgId: currentOrganization.id_org,
-        });*/
+        await addOrganizationMember(slug!, email, role.toUpperCase())
         onCreated();
         onClose();
     }
@@ -51,7 +48,7 @@ export default function AddMemberCardComponent({onClose, onCreated, currentOrgan
                     Role</label>
                 <select
                     value={role.toLowerCase()}
-                    onChange={(e) => setRole(e.target.value as Role)}
+                    onChange={(e) => setRole(e.currentTarget.value as Role)}
                     className="w-full cursor-pointer rounded border border-border bg-surface p-1.5 text-text"
                 >
                     {roleOptions.map((role) => (
