@@ -3,7 +3,11 @@ import {useOutletContext, useParams} from "react-router-dom";
 import type {JoinStatus, Role, UserOrganizations} from "../utils/GlobalTypes.ts";
 import LineComponent from "../components/layout/LineComponent.tsx";
 import {useEffect, useState} from "react";
-import {acceptJoinRequestOrganization, getOrganizationRequestMembers} from "../api/organizationApi.ts";
+import {
+    acceptJoinRequestOrganization,
+    declineJoinRequestOrganization,
+    getOrganizationRequestMembers
+} from "../api/organizationApi.ts";
 import IconOfName from "../components/layout/IconOfName.tsx";
 import {formatDate} from "../utils/GlobalFunctions.ts";
 import {useAuth} from "../hooks/UseAuth.tsx";
@@ -57,6 +61,19 @@ export default function Team() {
         })
     }
 
+    const declineRequest = (member_id: number) => {
+        if (!slug) return
+        setActionError("")
+        declineJoinRequestOrganization(slug, member_id)
+            .then((res) => {
+                if (res.status === 200 || res.status === 300) {
+                    setVersion((prevState) => prevState + 1)
+                }
+            }).catch(() => {
+            setActionError("Could not decline the request.")
+        })
+    }
+
     const getMemberAccess = (member: Members): "You" | "Removable" | "Protected" => {
         if (user?.id === member?.id) return "You"
 
@@ -88,6 +105,7 @@ export default function Team() {
             <LineComponent/>
             <div className={"py-3"}>
                 <div className="min-w-187.5">
+                    <p className="py-2 text-text font-head text-[1.1rem]">Team Members</p>
                     <div className={"grid row-auto border border-border"}>
                         <div className={"grid grid-cols-5 bg-surface"}>
                             <p className={thStyle}>MEMBER</p>
@@ -96,7 +114,7 @@ export default function Team() {
                             <p className={thStyle}>JOINED</p>
                             <p className={thStyle}>ACTIONS</p>
                         </div>
-                        <div className={"grid row-auto"}>
+                        <div className="max-h-96 overflow-auto border border-border">
                             {members && members.filter(m => m.status.toLowerCase() === "active").map(member => {
                                 const fullName = member.username.split(" ")
                                 let firstName = fullName[0];
@@ -137,8 +155,10 @@ export default function Team() {
 
             {actionError && <p role="alert" className="text-red-500">{actionError}</p>}
 
+
             <div className={"py-3"}>
                 <div className="min-w-187.5">
+                    <p className="py-2 text-text font-head text-[1.1rem]">Request Members</p>
                     <div className={"grid row-auto border border-border"}>
                         <div className={"grid grid-cols-5 bg-surface"}>
                             <p className={thStyle}>EMAIL</p>
@@ -147,8 +167,8 @@ export default function Team() {
                             <p className={thStyle}>REQUESTED</p>
                             <p className={thStyle}>ACTIONS</p>
                         </div>
-                        <div className={"grid row-auto"}>
-                            {members && members.filter(m => m.status.toLowerCase() !== "active").map(member => {
+                        <div className="max-h-96 overflow-auto border border-border">
+                            {members && members.filter(m => m.status.toLowerCase() === "pending").map(member => {
                                 return (
                                     <div key={member.id} className="h-fit grid grid-cols-5">
                                         <p className={tdStyle}>{member.email}</p>
@@ -165,9 +185,44 @@ export default function Team() {
                                                         <Check size={16}/> Accept
                                                     </button>
                                                     <button type="button"
+                                                            onClick={() => declineRequest(member.id)}
                                                             className="cursor-pointer flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-3 py-1 bg-border text-text">
                                                         <X size={16}/> Decline
                                                     </button>
+                                                </div>
+                                            </div>
+                                        </p>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className={"py-3"}>
+                <div className="min-w-187.5">
+                    <p className="py-2 text-text font-head text-[1.1rem]">Declined Requests</p>
+                    <div className={"grid row-auto border border-border"}>
+                        <div className={"grid grid-cols-5 bg-surface"}>
+                            <p className={thStyle}>EMAIL</p>
+                            <p className={thStyle}>ROLE</p>
+                            <p className={thStyle}>STATUS</p>
+                            <p className={thStyle}>REQUESTED</p>
+                            <p className={thStyle}>ACTIONS</p>
+                        </div>
+                        <div className="max-h-96 overflow-auto border border-border">
+                            {members && members.filter(m => m.status.toLowerCase() == "declined").map(member => {
+                                return (
+                                    <div key={member.id} className="h-fit grid grid-cols-5">
+                                        <p className={tdStyle}>{member.email}</p>
+                                        <p className={tdStyle}>{member.role}</p>
+                                        <p className={tdStyle}>{member.status}</p>
+                                        <p className={tdStyle}>{formatDate(member.joined_at)}</p>
+                                        <p className={tdStyle}>
+                                            <div className="flex text-text gap-5">
+                                                <div className="flex flex-wrap gap-2">
+                                                    <p>-</p>
                                                 </div>
                                             </div>
                                         </p>

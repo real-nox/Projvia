@@ -51,4 +51,13 @@ public class OrganizationController {
 
         return organizationService.acceptJoinRequest(slug, user_id, details);
     }
+
+    @PostMapping("/{slug}/requests/{user_id}/decline")
+    public ResponseEntity<Void> declineOrganizationJoinRequest(
+            @PathVariable String slug,
+            @PathVariable Long user_id,
+            @AuthenticationPrincipal UserDetails details) {
+
+        return organizationService.declineJoinRequest(slug, user_id, details);
+    }
 }

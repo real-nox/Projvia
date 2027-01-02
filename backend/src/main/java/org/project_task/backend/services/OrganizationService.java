@@ -210,4 +210,25 @@ public class OrganizationService {
 
         return ResponseEntity.status(HttpStatus.OK).body(null);
     }
+
+    public ResponseEntity<Void> declineJoinRequest(String slug, Long member_id, UserDetails details) {
+        User currentUser = authService.getUser(details);
+        if (currentUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        User user = userRepository.findUsersById(member_id).orElse(null);
+        if (user == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+        Organization organization = organizationRepository.findBySlang(slug);
+        if (organization == null) return ResponseEntity.notFound().build();
+
+        JoinRequestId joinRequestId = new JoinRequestId(organization.getId(), user.getId());
+        JoinRequest request = joinRequestRepository.findById(joinRequestId).orElse(null);
+
+        if (request == null) return ResponseEntity.notFound().build();
+
+        request.setStatus(REQUEST_STATUS.DECLINED);
+        joinRequestRepository.save(request);
+
+        return ResponseEntity.status(HttpStatus.OK).body(null);
+    }
 }

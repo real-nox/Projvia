@@ -22,3 +22,6 @@ export const sendJoinRequestOrganization = async (slug: string) =>
 
 export const acceptJoinRequestOrganization = async (slug: string, user_id: number) =>
     await api.post(`/organization/${slug}/requests/${user_id}/accept`);
+
+export const declineJoinRequestOrganization = async (slug: string, user_id: number) =>
+    await api.post(`/organization/${slug}/requests/${user_id}/decline`);
