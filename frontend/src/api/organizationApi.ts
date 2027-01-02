@@ -16,3 +16,6 @@ export const getOrgMembers = async (slug: string) =>
 
 export const getOrganizationRequestMembers = async (slug: string) =>
     await api.post(`/organization/${slug}/requests/members`);
+
+export const sendJoinRequestOrganization = async (slug: string) =>
+    await api.post(`/organization/${slug}/requests/join`);

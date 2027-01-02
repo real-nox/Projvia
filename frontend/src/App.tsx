@@ -15,6 +15,7 @@ import ProjectsPage from "./pages/ProjectsPage.tsx";
 import Task from "./pages/Task.tsx";
 import {Calendar} from "./pages/Calendar.tsx";
 import Team from "./pages/Team.tsx";
+import JoinOrganization from "./pages/JoinOrganization.tsx";
 
 function App() {
     return (
@@ -33,6 +34,7 @@ function App() {
 
                 <Route element={<ProtectedRoute/>}>
                     <Route path='/created' element={<OrganizationCreated />} />
+                    <Route path='/join' element={<JoinOrganization />} />
                     <Route path='/' element={<RedirectRoute/>}/>
 
                     <Route path='/:slug' element={<AppLayout/>}>

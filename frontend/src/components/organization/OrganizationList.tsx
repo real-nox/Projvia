@@ -1,7 +1,9 @@
 import type {UserOrganizations} from "../../utils/GlobalTypes.ts";
 import {useEffect, useRef, useState} from "react";
 import IconOfName from "../layout/IconOfName.tsx";
-import {ChevronDown} from "lucide-react";
+import {ChevronDown, Plus} from "lucide-react";
+import {useNavigate} from "react-router-dom";
+import LineComponent from "../layout/LineComponent.tsx";
 
 type Props = {
     organizationUser: UserOrganizations[];
@@ -17,6 +19,7 @@ export default function OrganizationList(
     }: Props) {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
+    const navigate = useNavigate()
 
     useEffect(() => {
         if (!open) return;
@@ -70,6 +73,18 @@ export default function OrganizationList(
                         .map((org) => (
                             <OrganizationRow key={org.id_org} property={org} onSelect={select}/>
                         ))}
+
+                    <LineComponent/>
+                    <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => navigate("/join", {replace: true})}
+                        className="flex w-full min-w-0 items-center gap-3 rounded p-2 text-left text-text hover:bg-surface-2 focus-visible:outline focus-visible:outline-accent"
+                    >
+                        <span className="min-w-0">
+                <span className="flex gap-2 truncate font-body"><Plus/> Join Organization</span>
+            </span>
+                    </button>
                 </div>
             )}
         </div>

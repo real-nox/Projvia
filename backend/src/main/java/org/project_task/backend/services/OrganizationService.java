@@ -10,6 +10,7 @@ import org.project_task.backend.entities.OrganizationUser;
 import org.project_task.backend.entities.User;
 import org.project_task.backend.entities.enums.REQUEST_STATUS;
 import org.project_task.backend.entities.enums.ROLES;
+import org.project_task.backend.repositories.JoinRequestRepository;
 import org.project_task.backend.repositories.OrganizationRepository;
 import org.project_task.backend.repositories.OrganizationUserRepository;
 import org.springframework.http.HttpStatus;
@@ -27,12 +28,14 @@ public class OrganizationService {
     private final OrganizationUserRepository organizationUserRepository;
     private final AuthService authService;
     private final JoinRequestService joinRequestService;
+    private final JoinRequestRepository joinRequestRepository;
 
-    public OrganizationService(OrganizationRepository organizationRepository, OrganizationUserRepository organizationUserRepository, AuthService authService, JoinRequestService joinRequestService) {
+    public OrganizationService(OrganizationRepository organizationRepository, OrganizationUserRepository organizationUserRepository, AuthService authService, JoinRequestService joinRequestService, JoinRequestRepository joinRequestRepository) {
         this.organizationRepository = organizationRepository;
         this.organizationUserRepository = organizationUserRepository;
         this.authService = authService;
         this.joinRequestService = joinRequestService;
+        this.joinRequestRepository = joinRequestRepository;
     }
 
     public ResponseEntity<OrganizationResponseDTO> createOrganizationService(String orgName, String orgSlang, @AuthenticationPrincipal UserDetails details) {
@@ -157,5 +160,27 @@ public class OrganizationService {
         }
 
         return ResponseEntity.ok(teamDTOList);
+    }
+
+    public ResponseEntity<?> sendOrganizationJoinRequestService(String slug, UserDetails details) {
+        User u = authService.getUser(details);
+
+        System.out.println(u);
+        if (u == null) return  ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        Organization organization = organizationRepository.findBySlang(slug);
+
+        if (organization == null) return ResponseEntity.notFound().build();
+
+        if (organizationUserRepository.findByUserIdAndOrganizationId(u.getId(), organization.getId()).isPresent())
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+
+        JoinRequest joinRequest = new JoinRequest();
+        joinRequest.setUser(u);
+        joinRequest.setOrganization(organization);
+        joinRequest.setStatus(REQUEST_STATUS.PENDING);
+        joinRequestRepository.save(joinRequest);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(new OrganizationResponseDTO("true", ""));
     }
 }
