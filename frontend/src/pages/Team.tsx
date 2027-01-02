@@ -1,6 +1,6 @@
 import {Check, Plus, X} from "lucide-react";
 import {useOutletContext, useParams} from "react-router-dom";
-import type {JoinStatus, Role, UserAuth, UserOrganizations} from "../utils/GlobalTypes.ts";
+import type {JoinStatus, Role, UserOrganizations} from "../utils/GlobalTypes.ts";
 import LineComponent from "../components/layout/LineComponent.tsx";
 import {useEffect, useState} from "react";
 import {getOrganizationRequestMembers} from "../api/organizationApi.ts";
@@ -41,23 +41,16 @@ export default function Team() {
         };
     }, [slug]);
 
-    const removeCondition = (user: UserAuth, member: Members) => {
-        //Not owner
-        if (member.role.toLowerCase() !== "owner") {
-            //Not same person
-            if (user.id !== member.id) {
-                //Current user is owner
-                if (user.role.toLowerCase() === "owner") {
-                    return true
-                }
+    const getMemberAccess  = (member: Members): "You" | "Removable" | "Protected" => {
+        if (user?.id === member?.id) return "You"
 
-                //Current user is admin
-                if (user.role.toLowerCase() === "admin" && member.role.toLowerCase() !== "admin") {
-                    return true
-                }
-            }
-            return false
-        }
+        const myRole = currentOrganization.role.toLowerCase()
+        const theirRole = member.role.toLowerCase()
+
+        if (theirRole === "owner") return "Protected"
+        if (myRole === "owner") return "Removable"
+        if (myRole === "admin" && theirRole !== "admin") return "Removable"
+        return "Protected"
     }
 
     return (
@@ -78,113 +71,87 @@ export default function Team() {
             </div>
             <LineComponent/>
             <div className={"py-3"}>
-                <div className={"grid row-auto border border-border"}>
-                    <div className={"grid grid-cols-5 bg-surface"}>
-                        <p className={thStyle}>MEMBER</p>
-                        <p className={thStyle}>ROLE</p>
-                        <p className={thStyle}>STATUS</p>
-                        <p className={thStyle}>JOINED</p>
-                        <p className={thStyle}>ACTIONS</p>
-                    </div>
-                    <div className={"grid row-auto"}>
-                        {members && members.filter(m => m.status.toLowerCase() === "active").map(member => {
-                            let firstName = member.username.split(" ")[0];
-                            firstName = firstName.charAt(0).toUpperCase() + firstName.substring(1, firstName.length);
-                            const lastName = member.username.split(" ")[1].toUpperCase() ?? ""
-                            return (
-                                <div key={member.id} className="h-fit grid grid-cols-5">
-                                    <p className={tdStyle}>
-                                        <div className="flex text-text gap-2">
-                                            <IconOfName name={member.username}/>
-                                            <p>{firstName} {lastName}</p>
-                                        </div>
-                                    </p>
-                                    <p className={tdStyle}>
-                                        <div className="flex text-text gap-2">
-                                            <p>{member.role}</p>
-                                            <p className={"text-muted"}>{(user && !removeCondition(user, member)) ? "- PROTECTED" : null}</p>
-                                        </div>
-                                    </p>
-                                    <p className={tdStyle}>{member.status}</p>
-                                    <p className={tdStyle}>{formatDate(member.joined_at)}</p>
-                                    <p className={tdStyle}>{user && removeCondition(user, member) ? (
-                                        <button>Remove</button>
-                                    ) : "-"}</p>
-                                </div>
-                            )
-                        })}
+                <div className="min-w-187.5">
+                    <div className={"grid row-auto border border-border"}>
+                        <div className={"grid grid-cols-5 bg-surface"}>
+                            <p className={thStyle}>MEMBER</p>
+                            <p className={thStyle}>ROLE</p>
+                            <p className={thStyle}>STATUS</p>
+                            <p className={thStyle}>JOINED</p>
+                            <p className={thStyle}>ACTIONS</p>
+                        </div>
+                        <div className={"grid row-auto"}>
+                            {members && members.filter(m => m.status.toLowerCase() === "active").map(member => {
+                                const fullName = member.username.split(" ")
+                                let firstName = fullName[0];
+                                let lastName = fullName.length > 0 ? fullName[1] : ""
+
+                                firstName = firstName.charAt(0).toUpperCase() + firstName.substring(1, firstName.length);
+
+                                lastName = lastName ? member.username.split(" ")[1].toUpperCase() : "";
+                                return (
+                                    <div key={member.id} className="h-fit grid grid-cols-5">
+                                        <p className={tdStyle}>
+                                            <div className="flex text-text gap-2">
+                                                <IconOfName name={member.username}/>
+                                                <p>{firstName} {lastName}</p>
+                                            </div>
+                                        </p>
+                                        <p className={tdStyle}>
+                                            <div className="flex text-text gap-2">
+                                                <p>{member.role}</p>
+                                                <p className={"text-muted"}>{getMemberAccess(member) !== "Removable" && ("- " + getMemberAccess(member))}</p>
+                                            </div>
+                                        </p>
+                                        <p className={tdStyle}>{member.status}</p>
+                                        <p className={tdStyle}>{formatDate(member.joined_at)}</p>
+                                        <p className={tdStyle}>{user && getMemberAccess(member) === "Removable" ? (
+                                            <button>Remove</button>
+                                        ) : "-"}</p>
+                                    </div>
+                                )
+                            })}
+                        </div>
                     </div>
                 </div>
-                {/*<table className={"table border border-border w-full"}>
-                    <thead className="bg-surface">
-                    <tr>
-                        <th className={thStyle}>MEMBER</th>
-                        <th className={thStyle}>ROLE</th>
-                        <th className={thStyle}>STATUS</th>
-                        <th className={thStyle}>JOINED</th>
-                        <th className={thStyle}>ACTIONS</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {members && members.filter(m => m.status.toLowerCase() === "active").map(member => {
-                        let firstName = member.username.split(" ")[0];
-                        firstName = firstName.charAt(0).toUpperCase() + firstName.substring(1, firstName.length);
-                        const lastName = member.username.split(" ")[1].toUpperCase() ?? ""
-                        return (
-                            <tr key={member.id} className="h-fit">
-                                <td className={tdStyle}>
-                                    <div className="flex text-text gap-2">
-                                        <IconOfName name={member.username}/>
-                                        <p>{firstName} {lastName}</p>
-                                    </div>
-                                </td>
-                                <td className={tdStyle}>
-                                    <div className="flex text-text gap-2">
-                                        <p>{member.role}</p>
-                                        <p className={"text-muted"}>{(user && !removeCondition(user, member)) ? "- PROTECTED" : null}</p>
-                                    </div>
-                                </td>
-                                <td className={tdStyle}>{member.status}</td>
-                                <td className={tdStyle}>{formatDate(member.joined_at)}</td>
-                                <td className={tdStyle}>{user && removeCondition(user, member) ? (
-                                    <button>Remove</button>
-                                ) : "-"}</td>
-                            </tr>
-                        )
-                    })}
-                    </tbody>
-                </table>
-            */}</div>
+            </div>
 
             <div className={"py-3"}>
-                <div className={"grid row-auto border border-border"}>
-                    <div className={"grid grid-cols-5 bg-surface"}>
-                        <p className={thStyle}>EMAIL</p>
-                        <p className={thStyle}>ROLE</p>
-                        <p className={thStyle}>STATUS</p>
-                        <p className={thStyle}>REQUESTED</p>
-                        <p className={thStyle}>ACTIONS</p>
-                    </div>
-                    <div className={"grid row-auto"}>
-                        {members && members.filter(m => m.status.toLowerCase() !== "active").map(member => {
-                        return (
-                            <div key={member.id} className="h-fit grid grid-cols-5">
-                                <p className={tdStyle}>{member.email}</p>
-                                <p className={tdStyle}>{member.role}</p>
-                                <p className={tdStyle}>{member.status}</p>
-                                <p className={tdStyle}>{formatDate(member.joined_at)}</p>
-                                <p className={tdStyle}>
-                                    <div className="flex text-text gap-5">
-                                        <button className={"flex gap-2 text-on-primary rounded py-1 px-3 bg-success"}>
-                                            <Check/> Accept
-                                        </button>
-                                        <button className={"flex gap-2 rounded py-1 px-3 bg-border"}><X/> Decline
-                                        </button>
+                <div className="min-w-187.5">
+                    <div className={"grid row-auto border border-border"}>
+                        <div className={"grid grid-cols-5 bg-surface"}>
+                            <p className={thStyle}>EMAIL</p>
+                            <p className={thStyle}>ROLE</p>
+                            <p className={thStyle}>STATUS</p>
+                            <p className={thStyle}>REQUESTED</p>
+                            <p className={thStyle}>ACTIONS</p>
+                        </div>
+                        <div className={"grid row-auto"}>
+                            {members && members.filter(m => m.status.toLowerCase() !== "active").map(member => {
+                                return (
+                                    <div key={member.id} className="h-fit grid grid-cols-5">
+                                        <p className={tdStyle}>{member.email}</p>
+                                        <p className={tdStyle}>{member.role}</p>
+                                        <p className={tdStyle}>{member.status}</p>
+                                        <p className={tdStyle}>{formatDate(member.joined_at)}</p>
+                                        <p className={tdStyle}>
+                                            <div className="flex text-text gap-5">
+                                                <div className="flex flex-wrap gap-2">
+                                                    <button type="button"
+                                                            className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-3 py-1 bg-success text-on-primary">
+                                                        <Check size={16}/> Accept
+                                                    </button>
+                                                    <button type="button"
+                                                            className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-3 py-1 bg-border text-text">
+                                                        <X size={16}/> Decline
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </p>
                                     </div>
-                                </p>
-                            </div>
-                        )
-                    })}
+                                )
+                            })}
+                        </div>
                     </div>
                 </div>
             </div>
