@@ -1,4 +1,4 @@
-import type {UserOrganizations} from "../utils/GlobalTypes.ts";
+import type {Role, UserOrganizations} from "../utils/GlobalTypes.ts";
 import {api} from "./clientApi.ts";
 
 export const createOrg = async (name: string, slang: string) => {
@@ -25,3 +25,9 @@ export const acceptJoinRequestOrganization = async (slug: string, user_id: numbe
 
 export const declineJoinRequestOrganization = async (slug: string, user_id: number) =>
     await api.post(`/organization/${slug}/requests/${user_id}/decline`);
+
+export const removeOrganizationMember = async (slug: string, user_id: number) =>
+    await api.post(`/organization/${slug}/members/${user_id}/remove`);
+
+export const updateOrganizationMemberRole = async (slug: string, user_id: number, role: Role) =>
+    await api.patch(`/organization/${slug}/members/${user_id}/role`, {role: role.toUpperCase()});

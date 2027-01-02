@@ -231,4 +231,41 @@ public class OrganizationService {
 
         return ResponseEntity.status(HttpStatus.OK).body(null);
     }
+
+    public ResponseEntity<Void> removeOrganizationMemberService(String slug, Long member_id, UserDetails details) {
+        User currentUser = authService.getUser(details);
+        if (currentUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        User user = userRepository.findUsersById(member_id).orElse(null);
+        if (user == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+        Organization organization = organizationRepository.findBySlang(slug);
+        if (organization == null) return ResponseEntity.notFound().build();
+
+        OrganizationUser organizationUser = organizationUserRepository.findByUserIdAndOrganizationId(user.getId(), organization.getId()).orElse(null);
+        if (organizationUser == null) return ResponseEntity.notFound().build();
+
+        organizationUserRepository.delete(organizationUser);
+
+        return ResponseEntity.status(HttpStatus.OK).body(null);
+    }
+
+    public ResponseEntity<Void> updateOrganizationMemberRoleService(String slug, Long member_id, ROLES role, UserDetails details) {
+        User currentUser = authService.getUser(details);
+        if (currentUser == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        User user = userRepository.findUsersById(member_id).orElse(null);
+        if (user == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+        Organization organization = organizationRepository.findBySlang(slug);
+        if (organization == null) return ResponseEntity.notFound().build();
+
+        OrganizationUser organizationUser = organizationUserRepository.findByUserIdAndOrganizationId(user.getId(), organization.getId()).orElse(null);
+        if (organizationUser == null) return ResponseEntity.notFound().build();
+
+        organizationUser.setRole(role);
+        organizationUserRepository.save(organizationUser);
+
+        return ResponseEntity.status(HttpStatus.OK).body(null);
+    }
 }

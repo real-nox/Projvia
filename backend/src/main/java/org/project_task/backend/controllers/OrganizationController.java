@@ -2,11 +2,15 @@ package org.project_task.backend.controllers;
 
 import org.project_task.backend.dto.CreateOrganizationDTO;
 import org.project_task.backend.dto.OrganizationResponseDTO;
+import org.project_task.backend.dto.UpdateOrgMemberRoleDTO;
+import org.project_task.backend.entities.enums.ROLES;
 import org.project_task.backend.services.OrganizationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/organization")
@@ -59,5 +63,25 @@ public class OrganizationController {
             @AuthenticationPrincipal UserDetails details) {
 
         return organizationService.declineJoinRequest(slug, user_id, details);
+    }
+
+    @PostMapping("/{slug}/members/{user_id}/remove")
+    public ResponseEntity<Void> removeOrganizationMember(
+            @PathVariable String slug,
+            @PathVariable Long user_id,
+            @AuthenticationPrincipal UserDetails details) {
+
+        return organizationService.removeOrganizationMemberService(slug, user_id, details);
+    }
+
+    @PatchMapping("/{slug}/members/{user_id}/role")
+    public ResponseEntity<Void> updateOrganizationMemberRole(
+            @PathVariable String slug,
+            @PathVariable Long user_id,
+            @RequestBody UpdateOrgMemberRoleDTO role,
+            @AuthenticationPrincipal UserDetails details) {
+
+        ROLES roleEnum = ROLES.valueOf(role.role());
+        return organizationService.updateOrganizationMemberRoleService(slug, user_id, roleEnum, details);
     }
 }

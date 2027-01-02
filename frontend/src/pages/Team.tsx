@@ -6,7 +6,7 @@ import {useEffect, useState} from "react";
 import {
     acceptJoinRequestOrganization,
     declineJoinRequestOrganization,
-    getOrganizationRequestMembers
+    getOrganizationRequestMembers, removeOrganizationMember, updateOrganizationMemberRole
 } from "../api/organizationApi.ts";
 import IconOfName from "../components/layout/IconOfName.tsx";
 import {formatDate} from "../utils/GlobalFunctions.ts";
@@ -22,7 +22,10 @@ interface Members {
 }
 
 const thStyle = "px-4 py-2.5 text-start text-[11px] font-mono font-medium tracking-wider text-muted"
-const tdStyle = "px-4 py-3 text-sm text-text border-b border-border"
+const tdStyle = "px-4 py-3 text-sm text-text"
+
+const ASSIGNABLE_ROLES: Role[] = ["admin", "manager", "employee"]
+
 export default function Team() {
     const {user} = useAuth()
     const {slug} = useParams<{ slug: string }>()
@@ -74,6 +77,32 @@ export default function Team() {
         })
     }
 
+    const removeMember = (member_id: number) => {
+        if (!slug) return
+        setActionError("")
+        removeOrganizationMember(slug, member_id)
+            .then((res) => {
+                if (res.status === 200 || res.status === 300) {
+                    setVersion((prevState) => prevState + 1)
+                }
+            }).catch(() => {
+            setActionError("Could not decline the request.")
+        })
+    }
+
+    const updateMemberRole = (member_id: number, role: Role) => {
+        if (!slug || !role) return
+        setActionError("")
+        updateOrganizationMemberRole(slug, member_id, role)
+            .then((res) => {
+                if (res.status === 200 || res.status === 300) {
+                    setVersion((prevState) => prevState + 1)
+                }
+            }).catch(() => {
+            setActionError("Could not decline the request.")
+        })
+    }
+
     const getMemberAccess = (member: Members): "You" | "Removable" | "Protected" => {
         if (user?.id === member?.id) return "You"
 
@@ -85,6 +114,9 @@ export default function Team() {
         if (myRole === "admin" && theirRole !== "admin") return "Removable"
         return "Protected"
     }
+
+    const isOwner = currentOrganization.role.toLowerCase() === "owner"
+    const roleOptions = ASSIGNABLE_ROLES.filter(r => isOwner || r !== "admin")
 
     return (
         <>
@@ -124,23 +156,38 @@ export default function Team() {
 
                                 lastName = lastName ? member.username.split(" ")[1].toUpperCase() : "";
                                 return (
-                                    <div key={member.id} className="h-fit grid grid-cols-5">
+                                    <div key={member.id}
+                                         className="h-fit grid grid-cols-5 items-center border-b border-border">
                                         <p className={tdStyle}>
-                                            <div className="flex text-text gap-2">
+                                            <div className="flex text-text gap-2 items-center">
                                                 <IconOfName name={member.username}/>
                                                 <p>{firstName} {lastName}</p>
                                             </div>
                                         </p>
-                                        <p className={tdStyle}>
-                                            <div className="flex text-text gap-2">
-                                                <p>{member.role}</p>
-                                                <p className={"text-muted"}>{getMemberAccess(member) !== "Removable" && ("- " + getMemberAccess(member))}</p>
-                                            </div>
-                                        </p>
+                                        <div className={tdStyle}>
+                                            {getMemberAccess(member) === "Removable" ? (
+                                                <select
+                                                    aria-label={`Role of ${member.username}`}
+                                                    value={member.role.toLowerCase()}
+                                                    onChange={(e) => updateMemberRole(member.id, e.target.value as Role)}
+                                                    className="w-full max-w-40 cursor-pointer rounded border border-border bg-surface p-1.5 text-text"
+                                                >
+                                                    {roleOptions.map((role) => (
+                                                        <option key={role} value={role}>{role.toUpperCase()}</option>
+                                                    ))}
+                                                </select>
+                                            ) : (
+                                                <div className="flex gap-1">
+                                                    <span>{member.role}</span>
+                                                    <span className="text-muted">- {getMemberAccess(member)}</span>
+                                                </div>
+                                            )}
+                                        </div>
                                         <p className={tdStyle}>{member.status}</p>
                                         <p className={tdStyle}>{formatDate(member.joined_at)}</p>
                                         <p className={tdStyle}>{user && getMemberAccess(member) === "Removable" ? (
                                             <button type="button"
+                                                    onClick={() => removeMember(member.id)}
                                                     className="cursor-pointer flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-3 text-on-primary py-1 bg-danger">
                                                 <X size={16}/> Remove
                                             </button>
